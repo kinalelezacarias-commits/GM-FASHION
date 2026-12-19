@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #171515;
+  --color-ink-muted: #5e5250;
+  --color-rose-canvas: #fbf2f0;
+  --color-rose-soft: #f6e6e2;
+  --color-rose-nude: #e8d5d0;
+  --color-rose-deep: #d4b0a7;
+  --color-beige: #f2eae2;
+  --color-ivory: #faf8f5;
+  --color-gold: #c5a46d;
+  --color-gold-light: #e0c387;
+  --color-gold-dark: #987842;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #fbf2f0;
+    color: #171515;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #fbf2f0;
+    color: #171515;
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: var(--font-display);
+  }
+}
+
+.gold-metallic-text {
+  background: linear-gradient(135deg, #987842 0%, #c5a46d 38%, #e6cb90 55%, #b59258 80%, #8f6f3c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-metallic-border {
+  border-color: rgba(197, 164, 109, 0.45);
+}
+
+.gold-metallic-bg {
+  background: linear-gradient(135deg, #b59258 0%, #c5a46d 45%, #dfc288 70%, #b59258 100%);
+}
+
+.gold-hairline {
+  background: linear-gradient(90deg, transparent 0%, rgba(197, 164, 109, 0.55) 50%, transparent 100%);
+  height: 1px;
+}
+
+@keyframes gentleFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: gentleFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.font-script-welcome {
+  font-family: "Great Vibes", "Cormorant Garamond", Georgia, serif;
+}
+
+.welcome-gold-foil {
+  background: linear-gradient(
+    145deg,
+    #8d6c35 0%,
+    #c8a666 26%,
+    #f5e1a8 48%,
+    #d4b06a 64%,
+    #9f7b40 84%,
+    #f0d89a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.welcome-gold-shimmer {
+  background: linear-gradient(
+    115deg,
+    #9e7b3f 0%,
+    #d6b571 25%,
+    #fff0bf 48%,
+    #c9a45c 62%,
+    #8d6b34 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShimmerSweep 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes goldShimmerSweep {
+  0% {
+    background-position: 180% 0;
+  }
+  100% {
+    background-position: -40% 0;
+  }
+}
+
+@keyframes welcomeCursorBlink {
+  0%, 45% {
+    opacity: 0.95;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.welcome-cursor {
+  display: inline-block;
+  width: 1.5px;
+  background: linear-gradient(180deg, #f3dca0 0%, #c5a46d 100%);
+  box-shadow: 0 0 8px rgba(224, 195, 135, 0.55);
+  animation: welcomeCursorBlink 0.78s ease-in-out infinite;
+  vertical-align: middle;
+}
+
+@keyframes welcomeGlowPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  45% {
+    opacity: 0.75;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0.32;
+    transform: scale(1);
+  }
+}
+
+.welcome-gold-glow {
+  animation: welcomeGlowPulse 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.welcome-silk-mask {
+  background: radial-gradient(
+    ellipse 64% 66% at 50% 50%,
+    rgba(3, 3, 3, 0.98) 0%,
+    rgba(3, 3, 3, 0.94) 44%,
+    rgba(3, 3, 3, 0.45) 78%,
+    rgba(3, 3, 3, 0.25) 100%
+  );
+}
+
+@keyframes welcomeEnterFade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-welcome-enter {
+  animation: welcomeEnterFade 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .welcome-gold-shimmer,
+  .welcome-cursor,
+  .welcome-gold-glow,
+  .animate-welcome-enter {
+    animation: none;
+  }
+}
+

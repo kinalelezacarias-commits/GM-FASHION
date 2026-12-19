@@ -1,0 +1,6 @@
+{
+  "name": "GM FASHION",
+  "description": "Boutique online de moda feminina premium — A tua elegância, a tua essência.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
