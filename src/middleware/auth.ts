@@ -1,11 +1,10 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { DecodedIdToken } from 'firebase-admin/auth';
-import { adminAuth } from '../lib/firebase-admin.ts';
+import { adminAuth, type DecodedFirebaseIdToken } from '../lib/firebase-admin.ts';
 import { verifyAdminToken } from '../lib/admin-auth.ts';
 import { getOrCreateUser } from '../db/users.ts';
 
 export interface AuthRequest extends Request {
-  user?: DecodedIdToken;
+  user?: DecodedFirebaseIdToken;
   isPhoneAdmin?: boolean;
   adminPhone?: string;
   dbUser?: {

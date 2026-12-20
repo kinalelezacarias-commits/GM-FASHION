@@ -31,7 +31,9 @@ import {
 } from './lib/admin-auth.ts';
 import { optionalAuth, requireAdmin, requireAuth, type AuthRequest } from './middleware/auth.ts';
 
-dotenv.config();
+if (!process.env['VERCEL']) {
+  dotenv.config();
+}
 
 export const app = express();
 app.set('trust proxy', 1);
@@ -979,22 +981,31 @@ app.post('/api/account/wishlist/toggle', requireAuth, async (req: AuthRequest, r
 // ========================
 
 app.get('/api/admin/auth/status', async (_req: Request, res: Response) => {
-  const envPassword = process.env['ADMIN_PASSWORD']?.trim();
-  if (envPassword) {
-    res.json({ configured: true, source: 'env', dbAvailable: hasDatabaseConfig() });
-    return;
-  }
-  if (!hasDatabaseConfig()) {
-    res.json({ configured: false, source: 'unconfigured', dbAvailable: false });
-    return;
-  }
   try {
+    const envPassword = process.env['ADMIN_PASSWORD']?.trim();
+    if (envPassword) {
+      res.json({ configured: true, source: 'env', dbAvailable: hasDatabaseConfig() });
+      return;
+    }
+    if (!hasDatabaseConfig()) {
+      res.json({ configured: false, source: 'unconfigured', dbAvailable: false });
+      return;
+    }
     const [row] = await db.select({ id: adminAuthSettings.id }).from(adminAuthSettings).limit(1);
     res.json({ configured: Boolean(row), source: row ? 'db' : 'unset', dbAvailable: true });
   } catch (error) {
     console.error('Admin auth status error:', error);
     res.json({ configured: false, source: 'unconfigured', dbAvailable: false });
   }
+});
+
+app.get('/api/admin/auth/session', requireAuth, requireAdmin, (req: AuthRequest, res: Response) => {
+  res.json({
+    ok: true,
+    mode: req.isPhoneAdmin ? 'phone' : 'firebase',
+    phone: req.adminPhone ?? null,
+    email: req.dbUser?.email ?? null,
+  });
 });
 
 app.post('/api/admin/auth/setup', async (req: Request, res: Response) => {
@@ -1050,62 +1061,69 @@ app.post('/api/admin/auth/setup', async (req: Request, res: Response) => {
 });
 
 app.post('/api/admin/auth/login', async (req: Request, res: Response) => {
-  const parsed = z
-    .object({
-      phone: z.string().trim().min(6).max(25),
-      password: z.string().min(1).max(100),
-    })
-    .safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: 'Preencha o número e a senha.' });
-    return;
-  }
-
-  const inputPhone = normalizeAngolaPhone(parsed.data.phone);
-  const envPassword = process.env['ADMIN_PASSWORD']?.trim();
-  const envPhone = process.env['ADMIN_PHONE']?.trim();
-
-  if (envPassword) {
-    const phoneOk = envPhone
-      ? verifyPlaintextConstantTime(inputPhone, normalizeAngolaPhone(envPhone))
-      : true;
-    const passOk = verifyPlaintextConstantTime(parsed.data.password, envPassword);
-    if (!phoneOk || !passOk) {
-      res.status(401).json({ error: 'Número ou senha incorretos.' });
-      return;
-    }
-    const token = signAdminToken(inputPhone);
-    res.json({ token, phone: inputPhone });
-    return;
-  }
-
-  if (!hasDatabaseConfig()) {
-    res.status(503).json({
-      error: 'Configure as variáveis de ambiente ADMIN_PHONE e ADMIN_PASSWORD nas definições do projeto na Vercel para iniciar sessão como administrador.',
-    });
-    return;
-  }
-
   try {
-    const [stored] = await db.select().from(adminAuthSettings).limit(1);
-    if (!stored) {
-      res.status(400).json({ error: 'Configure primeiro as credenciais de administração.' });
+    const parsed = z
+      .object({
+        phone: z.string().trim().min(6).max(25),
+        password: z.string().min(1).max(100),
+      })
+      .safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Preencha o número e a senha.' });
       return;
     }
 
-    const phoneOk = verifyPlaintextConstantTime(inputPhone, normalizeAngolaPhone(stored.phone));
-    const passOk = verifyPasswordScrypt(parsed.data.password, stored.passwordHash);
-    if (!phoneOk || !passOk) {
-      res.status(401).json({ error: 'Número ou senha incorretos.' });
+    const inputPhone = normalizeAngolaPhone(parsed.data.phone);
+    const envPassword = process.env['ADMIN_PASSWORD']?.trim();
+    const envPhone = process.env['ADMIN_PHONE']?.trim();
+
+    if (envPassword) {
+      const phoneOk = envPhone
+        ? verifyPlaintextConstantTime(inputPhone, normalizeAngolaPhone(envPhone))
+        : true;
+      const passOk = verifyPlaintextConstantTime(parsed.data.password, envPassword);
+      if (!phoneOk || !passOk) {
+        res.status(401).json({ error: 'Número ou senha incorretos.' });
+        return;
+      }
+      const token = signAdminToken(inputPhone);
+      res.json({ token, phone: inputPhone });
       return;
     }
 
-    const token = signAdminToken(stored.phone);
-    res.json({ token, phone: stored.phone });
+    if (!hasDatabaseConfig()) {
+      res.status(503).json({
+        error: 'Configure as variáveis de ambiente ADMIN_PHONE e ADMIN_PASSWORD nas definições do projeto na Vercel para iniciar sessão como administrador.',
+      });
+      return;
+    }
+
+    try {
+      const [stored] = await db.select().from(adminAuthSettings).limit(1);
+      if (!stored) {
+        res.status(400).json({ error: 'Configure primeiro as credenciais de administração.' });
+        return;
+      }
+
+      const phoneOk = verifyPlaintextConstantTime(inputPhone, normalizeAngolaPhone(stored.phone));
+      const passOk = verifyPasswordScrypt(parsed.data.password, stored.passwordHash);
+      if (!phoneOk || !passOk) {
+        res.status(401).json({ error: 'Número ou senha incorretos.' });
+        return;
+      }
+
+      const token = signAdminToken(stored.phone);
+      res.json({ token, phone: stored.phone });
+    } catch (error) {
+      console.error('Admin login DB error:', error);
+      res.status(503).json({
+        error: 'Base de dados indisponível neste servidor. Configure ADMIN_PHONE e ADMIN_PASSWORD nas variáveis de ambiente da Vercel.',
+      });
+    }
   } catch (error) {
-    console.error('Admin login error:', error);
-    res.status(503).json({
-      error: 'Base de dados indisponível neste servidor. Configure ADMIN_PHONE e ADMIN_PASSWORD nas variáveis de ambiente da Vercel.',
+    console.error('Admin login unexpected error:', error);
+    res.status(500).json({
+      error: 'Erro interno ao validar o acesso administrativo. Verifique os registos do servidor.',
     });
   }
 });

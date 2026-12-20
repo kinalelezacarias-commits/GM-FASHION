@@ -5,7 +5,7 @@ var __export = (target, all) => {
 };
 
 // src/server-app.ts
-import crypto2 from "crypto";
+import crypto3 from "crypto";
 import fs2 from "fs";
 import os from "os";
 import path2 from "path";
@@ -543,10 +543,11 @@ function verifyAdminToken(token) {
 }
 
 // src/lib/firebase-admin.ts
+import crypto2 from "crypto";
 import fs from "fs";
 import path from "path";
-import { initializeApp, getApps, getApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
+var GOOGLE_CERTS_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+var CLOCK_SKEW_SECONDS = 300;
 function resolveProjectId() {
   const fromEnv = process.env["FIREBASE_PROJECT_ID"]?.trim() || process.env["VITE_FIREBASE_PROJECT_ID"]?.trim();
   if (fromEnv) return fromEnv;
@@ -565,8 +566,112 @@ function resolveProjectId() {
   return void 0;
 }
 var projectId = resolveProjectId();
-var adminApp = getApps().length ? getApp() : initializeApp(projectId ? { projectId } : void 0);
-var adminAuth = getAuth(adminApp);
+var cachedCerts = null;
+var cachedCertsExpiresAt = 0;
+function parseMaxAgeSeconds(cacheControl) {
+  if (!cacheControl) return 3600;
+  const match = /max-age=(\d+)/i.exec(cacheControl);
+  if (!match) return 3600;
+  const parsed = Number(match[1]);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.min(parsed, 86400) : 3600;
+}
+async function getGooglePublicCerts(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && cachedCerts && now < cachedCertsExpiresAt) {
+    return cachedCerts;
+  }
+  const response = await fetch(GOOGLE_CERTS_URL);
+  if (!response.ok) {
+    throw new Error(`Falha ao obter certificados p\xFAblicos Firebase (HTTP ${response.status}).`);
+  }
+  const certs = await response.json();
+  const maxAgeSeconds = parseMaxAgeSeconds(response.headers.get("cache-control"));
+  cachedCerts = certs;
+  cachedCertsExpiresAt = now + maxAgeSeconds * 1e3;
+  return certs;
+}
+function decodeBase64UrlJson(segment) {
+  const json = Buffer.from(segment, "base64url").toString("utf8");
+  return JSON.parse(json);
+}
+async function verifyFirebaseIdToken(idToken) {
+  if (!projectId) {
+    throw new Error("FIREBASE_PROJECT_ID n\xE3o configurado.");
+  }
+  const parts = idToken.split(".");
+  if (parts.length !== 3) {
+    throw new Error("Token Firebase inv\xE1lido.");
+  }
+  const [headerB64, payloadB64, signatureB64] = parts;
+  if (!headerB64 || !payloadB64 || !signatureB64) {
+    throw new Error("Token Firebase incompleto.");
+  }
+  const header = decodeBase64UrlJson(headerB64);
+  if (header.alg !== "RS256" || typeof header.kid !== "string" || !header.kid) {
+    throw new Error("Cabe\xE7alho de token Firebase inv\xE1lido.");
+  }
+  let certs = await getGooglePublicCerts(false);
+  let pem = certs[header.kid];
+  if (!pem) {
+    certs = await getGooglePublicCerts(true);
+    pem = certs[header.kid];
+  }
+  if (!pem) {
+    throw new Error("Chave p\xFAblica Firebase n\xE3o encontrada para este token.");
+  }
+  const verifier = crypto2.createVerify("RSA-SHA256");
+  verifier.update(`${headerB64}.${payloadB64}`);
+  verifier.end();
+  const signature = Buffer.from(signatureB64, "base64url");
+  const validSignature = verifier.verify(pem, signature);
+  if (!validSignature) {
+    throw new Error("Assinatura do token Firebase inv\xE1lida.");
+  }
+  const payload = decodeBase64UrlJson(payloadB64);
+  const nowSeconds = Math.floor(Date.now() / 1e3);
+  const expectedIssuer = `https://securetoken.google.com/${projectId}`;
+  const exp = typeof payload["exp"] === "number" ? payload["exp"] : 0;
+  const iat = typeof payload["iat"] === "number" ? payload["iat"] : 0;
+  const authTime = typeof payload["auth_time"] === "number" ? payload["auth_time"] : iat;
+  const aud = typeof payload["aud"] === "string" ? payload["aud"] : "";
+  const iss = typeof payload["iss"] === "string" ? payload["iss"] : "";
+  const sub = typeof payload["sub"] === "string" ? payload["sub"] : "";
+  if (exp <= nowSeconds - CLOCK_SKEW_SECONDS) {
+    throw new Error("Token Firebase expirado.");
+  }
+  if (iat > nowSeconds + CLOCK_SKEW_SECONDS) {
+    throw new Error("Token Firebase emitido no futuro.");
+  }
+  if (authTime > nowSeconds + CLOCK_SKEW_SECONDS) {
+    throw new Error("Hora de autentica\xE7\xE3o inv\xE1lida.");
+  }
+  if (aud !== projectId) {
+    throw new Error("Audi\xEAncia do token Firebase inv\xE1lida.");
+  }
+  if (iss !== expectedIssuer) {
+    throw new Error("Emissor do token Firebase inv\xE1lido.");
+  }
+  if (!sub || sub.length > 128) {
+    throw new Error("Identificador de utilizador Firebase inv\xE1lido.");
+  }
+  return {
+    ...payload,
+    uid: sub,
+    sub,
+    aud,
+    iss,
+    exp,
+    iat,
+    auth_time: authTime,
+    email: typeof payload["email"] === "string" ? payload["email"] : void 0,
+    email_verified: typeof payload["email_verified"] === "boolean" ? payload["email_verified"] : void 0,
+    name: typeof payload["name"] === "string" ? payload["name"] : void 0,
+    picture: typeof payload["picture"] === "string" ? payload["picture"] : void 0
+  };
+}
+var adminAuth = {
+  verifyIdToken: verifyFirebaseIdToken
+};
 
 // src/db/users.ts
 import { eq as eq2 } from "drizzle-orm";
@@ -695,7 +800,9 @@ var requireAdmin = async (req, res, next) => {
 };
 
 // src/server-app.ts
-dotenv.config();
+if (!process.env["VERCEL"]) {
+  dotenv.config();
+}
 var app = express();
 app.set("trust proxy", 1);
 var UPLOADS_DIR = process.env["VERCEL"] ? path2.resolve(os.tmpdir(), "gm-fashion-uploads") : path2.resolve(process.cwd(), "uploads");
@@ -1256,9 +1363,9 @@ app.post("/api/orders", optionalAuth, async (req, res) => {
         shippingCents = 65e4;
       }
       const totalCents = afterDiscount + shippingCents;
-      const randomPart = crypto2.randomInt(1e3, 9999);
+      const randomPart = crypto3.randomInt(1e3, 9999);
       const orderNumber = `GM-${(/* @__PURE__ */ new Date()).getFullYear()}-${randomPart}${Date.now().toString().slice(-3)}`;
-      const trackingCode = `AO${crypto2.randomInt(1e7, 99999999)}GM`;
+      const trackingCode = `AO${crypto3.randomInt(1e7, 99999999)}GM`;
       const [order] = await tx.insert(orders).values({
         orderNumber,
         userId: req.dbUser?.id ?? null,
@@ -1410,22 +1517,30 @@ app.post("/api/account/wishlist/toggle", requireAuth, async (req, res) => {
   }
 });
 app.get("/api/admin/auth/status", async (_req, res) => {
-  const envPassword = process.env["ADMIN_PASSWORD"]?.trim();
-  if (envPassword) {
-    res.json({ configured: true, source: "env", dbAvailable: hasDatabaseConfig() });
-    return;
-  }
-  if (!hasDatabaseConfig()) {
-    res.json({ configured: false, source: "unconfigured", dbAvailable: false });
-    return;
-  }
   try {
+    const envPassword = process.env["ADMIN_PASSWORD"]?.trim();
+    if (envPassword) {
+      res.json({ configured: true, source: "env", dbAvailable: hasDatabaseConfig() });
+      return;
+    }
+    if (!hasDatabaseConfig()) {
+      res.json({ configured: false, source: "unconfigured", dbAvailable: false });
+      return;
+    }
     const [row] = await db.select({ id: adminAuthSettings.id }).from(adminAuthSettings).limit(1);
     res.json({ configured: Boolean(row), source: row ? "db" : "unset", dbAvailable: true });
   } catch (error) {
     console.error("Admin auth status error:", error);
     res.json({ configured: false, source: "unconfigured", dbAvailable: false });
   }
+});
+app.get("/api/admin/auth/session", requireAuth, requireAdmin, (req, res) => {
+  res.json({
+    ok: true,
+    mode: req.isPhoneAdmin ? "phone" : "firebase",
+    phone: req.adminPhone ?? null,
+    email: req.dbUser?.email ?? null
+  });
 });
 app.post("/api/admin/auth/setup", async (req, res) => {
   const envPassword = process.env["ADMIN_PASSWORD"]?.trim();
@@ -1473,52 +1588,59 @@ app.post("/api/admin/auth/setup", async (req, res) => {
   }
 });
 app.post("/api/admin/auth/login", async (req, res) => {
-  const parsed = z.object({
-    phone: z.string().trim().min(6).max(25),
-    password: z.string().min(1).max(100)
-  }).safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "Preencha o n\xFAmero e a senha." });
-    return;
-  }
-  const inputPhone = normalizeAngolaPhone(parsed.data.phone);
-  const envPassword = process.env["ADMIN_PASSWORD"]?.trim();
-  const envPhone = process.env["ADMIN_PHONE"]?.trim();
-  if (envPassword) {
-    const phoneOk = envPhone ? verifyPlaintextConstantTime(inputPhone, normalizeAngolaPhone(envPhone)) : true;
-    const passOk = verifyPlaintextConstantTime(parsed.data.password, envPassword);
-    if (!phoneOk || !passOk) {
-      res.status(401).json({ error: "N\xFAmero ou senha incorretos." });
-      return;
-    }
-    const token = signAdminToken(inputPhone);
-    res.json({ token, phone: inputPhone });
-    return;
-  }
-  if (!hasDatabaseConfig()) {
-    res.status(503).json({
-      error: "Configure as vari\xE1veis de ambiente ADMIN_PHONE e ADMIN_PASSWORD nas defini\xE7\xF5es do projeto na Vercel para iniciar sess\xE3o como administrador."
-    });
-    return;
-  }
   try {
-    const [stored] = await db.select().from(adminAuthSettings).limit(1);
-    if (!stored) {
-      res.status(400).json({ error: "Configure primeiro as credenciais de administra\xE7\xE3o." });
+    const parsed = z.object({
+      phone: z.string().trim().min(6).max(25),
+      password: z.string().min(1).max(100)
+    }).safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Preencha o n\xFAmero e a senha." });
       return;
     }
-    const phoneOk = verifyPlaintextConstantTime(inputPhone, normalizeAngolaPhone(stored.phone));
-    const passOk = verifyPasswordScrypt(parsed.data.password, stored.passwordHash);
-    if (!phoneOk || !passOk) {
-      res.status(401).json({ error: "N\xFAmero ou senha incorretos." });
+    const inputPhone = normalizeAngolaPhone(parsed.data.phone);
+    const envPassword = process.env["ADMIN_PASSWORD"]?.trim();
+    const envPhone = process.env["ADMIN_PHONE"]?.trim();
+    if (envPassword) {
+      const phoneOk = envPhone ? verifyPlaintextConstantTime(inputPhone, normalizeAngolaPhone(envPhone)) : true;
+      const passOk = verifyPlaintextConstantTime(parsed.data.password, envPassword);
+      if (!phoneOk || !passOk) {
+        res.status(401).json({ error: "N\xFAmero ou senha incorretos." });
+        return;
+      }
+      const token = signAdminToken(inputPhone);
+      res.json({ token, phone: inputPhone });
       return;
     }
-    const token = signAdminToken(stored.phone);
-    res.json({ token, phone: stored.phone });
+    if (!hasDatabaseConfig()) {
+      res.status(503).json({
+        error: "Configure as vari\xE1veis de ambiente ADMIN_PHONE e ADMIN_PASSWORD nas defini\xE7\xF5es do projeto na Vercel para iniciar sess\xE3o como administrador."
+      });
+      return;
+    }
+    try {
+      const [stored] = await db.select().from(adminAuthSettings).limit(1);
+      if (!stored) {
+        res.status(400).json({ error: "Configure primeiro as credenciais de administra\xE7\xE3o." });
+        return;
+      }
+      const phoneOk = verifyPlaintextConstantTime(inputPhone, normalizeAngolaPhone(stored.phone));
+      const passOk = verifyPasswordScrypt(parsed.data.password, stored.passwordHash);
+      if (!phoneOk || !passOk) {
+        res.status(401).json({ error: "N\xFAmero ou senha incorretos." });
+        return;
+      }
+      const token = signAdminToken(stored.phone);
+      res.json({ token, phone: stored.phone });
+    } catch (error) {
+      console.error("Admin login DB error:", error);
+      res.status(503).json({
+        error: "Base de dados indispon\xEDvel neste servidor. Configure ADMIN_PHONE e ADMIN_PASSWORD nas vari\xE1veis de ambiente da Vercel."
+      });
+    }
   } catch (error) {
-    console.error("Admin login error:", error);
-    res.status(503).json({
-      error: "Base de dados indispon\xEDvel neste servidor. Configure ADMIN_PHONE e ADMIN_PASSWORD nas vari\xE1veis de ambiente da Vercel."
+    console.error("Admin login unexpected error:", error);
+    res.status(500).json({
+      error: "Erro interno ao validar o acesso administrativo. Verifique os registos do servidor."
     });
   }
 });
@@ -1644,7 +1766,7 @@ app.post("/api/admin/upload", requireAuth, requireAdmin, async (req, res) => {
     }
     const baseDir = ensureUploadsDir();
     const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
-    const filename = `gm_${crypto2.randomUUID()}.${ext}`;
+    const filename = `gm_${crypto3.randomUUID()}.${ext}`;
     const targetPath = path2.resolve(baseDir, filename);
     if (!targetPath.startsWith(baseDir + path2.sep)) {
       res.status(400).json({ error: "Caminho de ficheiro inv\xE1lido." });
