@@ -8,6 +8,7 @@ interface FooterProps {
   categories: CategoryDTO[];
   flowersEnabled: boolean;
   onToggleFlowers: () => void;
+  onReplayWelcome?: () => void;
   onNavigate: (path: string) => void;
 }
 
@@ -15,6 +16,7 @@ export function Footer({
   categories,
   flowersEnabled,
   onToggleFlowers,
+  onReplayWelcome,
   onNavigate,
 }: FooterProps) {
   const [email, setEmail] = useState('');
@@ -158,6 +160,11 @@ export function Footer({
             <button type="button" onClick={() => onNavigate('/admin')} className="hover:text-[#E0C387] transition-colors">
               Administração
             </button>
+            {onReplayWelcome && (
+              <button type="button" onClick={onReplayWelcome} className="hover:text-[#E0C387] transition-colors">
+                Ver apresentação
+              </button>
+            )}
           </div>
         </div>
       </div>

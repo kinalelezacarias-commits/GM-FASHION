@@ -39,7 +39,7 @@ export function ProductCard({
 
         {/* Quiet top-left text marker (max 1 subtle label, zero pill clutter) */}
         {(hasPromo || product.isNew || product.stock <= 0) && (
-          <span className="pointer-events-none absolute left-3 top-3 bg-[#FAF8F5]/92 px-2.5 py-1 text-[11px] font-medium tracking-[0.04em] text-[#171515]">
+          <span className="pointer-events-none absolute left-2 top-2 sm:left-3 sm:top-3 bg-[#FAF8F5]/92 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-medium tracking-[0.04em] text-[#171515]">
             {product.stock <= 0 ? 'Esgotado' : hasPromo ? 'Promoção' : 'Novidade'}
           </span>
         )}
@@ -49,7 +49,7 @@ export function ProductCard({
           type="button"
           onClick={() => onToggleWishlist(product.id)}
           aria-label={isWishlisted ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#FAF8F5]/90 text-[#171515] hover:bg-[#FAF8F5] transition-colors"
+          className="absolute right-2 top-2 sm:right-3 sm:top-3 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[#FAF8F5]/90 text-[#171515] hover:bg-[#FAF8F5] transition-colors"
         >
           <Heart
             className={`h-4 w-4 stroke-[1.5] ${
@@ -73,27 +73,27 @@ export function ProductCard({
       </div>
 
       {/* Unboxed clean metadata */}
-      <div className="mt-3.5 flex flex-1 flex-col justify-between gap-1.5">
+      <div className="mt-2.5 sm:mt-3.5 flex flex-1 flex-col justify-between gap-1">
         <div>
-          <p className="text-[12px] text-[#5E5250]">
+          <p className="text-[11px] sm:text-[12px] text-[#5E5250] truncate">
             {product.categoryName || product.collectionTag || 'GM Fashion'}
           </p>
           <button
             type="button"
             onClick={() => onOpenProduct(product.slug)}
-            className="mt-0.5 block text-left font-serif-display text-[19px] font-medium leading-snug text-[#171515] hover:text-[#987842] transition-colors"
+            className="mt-0.5 block text-left font-serif-display text-[15px] sm:text-[19px] font-medium leading-snug text-[#171515] hover:text-[#987842] transition-colors line-clamp-2"
           >
             {product.name}
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-0.5">
-          <div className="flex items-baseline gap-2 tabular-nums text-[14px]">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-0.5">
+          <div className="flex flex-wrap items-baseline gap-x-1.5 tabular-nums text-[12px] sm:text-[14px]">
             <span className={hasPromo ? 'font-semibold text-[#987842]' : 'font-medium text-[#171515]'}>
               {formatPrice(displayPrice)}
             </span>
             {hasPromo && (
-              <span className="text-[12px] text-[#5E5250] line-through">
+              <span className="text-[11px] sm:text-[12px] text-[#5E5250] line-through">
                 {formatPrice(product.priceCents)}
               </span>
             )}

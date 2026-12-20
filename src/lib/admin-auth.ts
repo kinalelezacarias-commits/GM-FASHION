@@ -1,8 +1,23 @@
 import crypto from 'crypto';
 
-// Runtime-only signing secret with in-memory fallback (never hardcoded)
-const SESSION_SECRET =
-  process.env['SESSION_SECRET']?.trim() || crypto.randomBytes(32).toString('hex');
+// Runtime-only signing secret (stable across serverless instances when env vars are set; never hardcoded)
+let cachedEphemeralSecret: string | null = null;
+function resolveSessionSecret(): string {
+  const explicit = process.env['SESSION_SECRET']?.trim();
+  if (explicit) return explicit;
+  const envPass = process.env['ADMIN_PASSWORD']?.trim();
+  if (envPass) {
+    const envPhone = process.env['ADMIN_PHONE']?.trim() || '';
+    return crypto
+      .createHash('sha256')
+      .update(`${envPhone}:${envPass}:gm-fashion-admin-session`)
+      .digest('hex');
+  }
+  if (!cachedEphemeralSecret) {
+    cachedEphemeralSecret = crypto.randomBytes(32).toString('hex');
+  }
+  return cachedEphemeralSecret;
+}
 
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -55,7 +70,7 @@ export function signAdminToken(phone: string): string {
   };
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const sig = crypto
-    .createHmac('sha256', SESSION_SECRET)
+    .createHmac('sha256', resolveSessionSecret())
     .update(encoded)
     .digest('base64url');
   return `adm.${encoded}.${sig}`;
@@ -70,7 +85,7 @@ export function verifyAdminToken(token: string): AdminTokenPayload | null {
 
   try {
     const expectedSig = crypto
-      .createHmac('sha256', SESSION_SECRET)
+      .createHmac('sha256', resolveSessionSecret())
       .update(encoded)
       .digest('base64url');
     const a = Buffer.from(sig, 'utf8');

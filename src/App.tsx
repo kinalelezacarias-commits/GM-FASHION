@@ -10,6 +10,7 @@ import { Header } from './components/Header';
 import { WelcomeSplash } from './components/WelcomeSplash';
 import { WhatsAppFloatingButton } from './components/WhatsAppButton';
 import { auth, authFetch, logOut, signInWithGoogle } from './lib/firebase';
+import { buildFallbackStorefront } from './db/catalog-defaults';
 import { AccountPage } from './pages/AccountPage';
 import { AdminPage } from './pages/AdminPage';
 import { CatalogPage } from './pages/CatalogPage';
@@ -134,13 +135,27 @@ export default function App() {
     try {
       setStoreError('');
       const res = await fetch('/api/bootstrap');
-      if (!res.ok) throw new Error('Falha ao carregar dados da boutique.');
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
+        throw new Error('Fallback');
+      }
       const data = await res.json();
+      if (!Array.isArray(data.products) || data.products.length === 0) {
+        const fallback = buildFallbackStorefront();
+        setCategories(data.categories?.length ? data.categories : fallback.categories);
+        setProducts(fallback.products);
+        setCampaigns(data.campaigns?.length ? data.campaigns : fallback.campaigns);
+        return;
+      }
       setCategories(data.categories ?? []);
       setProducts(data.products ?? []);
       setCampaigns(data.campaigns ?? []);
-    } catch (err) {
-      setStoreError(err instanceof Error ? err.message : 'Erro de ligação ao servidor.');
+    } catch {
+      const fallback = buildFallbackStorefront();
+      setCategories(fallback.categories);
+      setProducts(fallback.products);
+      setCampaigns(fallback.campaigns);
+      setStoreError('');
     } finally {
       setStoreLoading(false);
     }
@@ -410,6 +425,15 @@ export default function App() {
         categories={categories}
         flowersEnabled={flowersEnabled}
         onToggleFlowers={() => setFlowersEnabled((v) => !v)}
+        onReplayWelcome={() => {
+          try {
+            window.sessionStorage.removeItem(WELCOME_SEEN_KEY);
+          } catch {
+            // ignore
+          }
+          navigate('/');
+          setShowWelcome(true);
+        }}
         onNavigate={navigate}
       />
 

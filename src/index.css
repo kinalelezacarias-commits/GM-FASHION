@@ -75,90 +75,30 @@
   font-family: "Great Vibes", "Cormorant Garamond", Georgia, serif;
 }
 
-.welcome-gold-foil {
-  background: linear-gradient(
-    145deg,
-    #8d6c35 0%,
-    #c8a666 26%,
-    #f5e1a8 48%,
-    #d4b06a 64%,
-    #9f7b40 84%,
-    #f0d89a 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.welcome-gold-shimmer {
-  background: linear-gradient(
-    115deg,
-    #9e7b3f 0%,
-    #d6b571 25%,
-    #fff0bf 48%,
-    #c9a45c 62%,
-    #8d6b34 100%
-  );
-  background-size: 240% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: goldShimmerSweep 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes goldShimmerSweep {
-  0% {
-    background-position: 180% 0;
-  }
-  100% {
-    background-position: -40% 0;
-  }
-}
-
 @keyframes welcomeCursorBlink {
   0%, 45% {
-    opacity: 0.95;
+    opacity: 0.9;
   }
   50%, 100% {
     opacity: 0;
   }
 }
 
-.welcome-cursor {
+.welcome-cursor-dark {
   display: inline-block;
   width: 1.5px;
-  background: linear-gradient(180deg, #f3dca0 0%, #c5a46d 100%);
-  box-shadow: 0 0 8px rgba(224, 195, 135, 0.55);
+  background: linear-gradient(180deg, #171515 0%, #8f5b62 100%);
   animation: welcomeCursorBlink 0.78s ease-in-out infinite;
   vertical-align: middle;
 }
 
-@keyframes welcomeGlowPulse {
-  0% {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  45% {
-    opacity: 0.75;
-    transform: scale(1.04);
-  }
-  100% {
-    opacity: 0.32;
-    transform: scale(1);
-  }
-}
-
-.welcome-gold-glow {
-  animation: welcomeGlowPulse 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.welcome-silk-mask {
+.welcome-pink-mask {
   background: radial-gradient(
-    ellipse 64% 66% at 50% 50%,
-    rgba(3, 3, 3, 0.98) 0%,
-    rgba(3, 3, 3, 0.94) 44%,
-    rgba(3, 3, 3, 0.45) 78%,
-    rgba(3, 3, 3, 0.25) 100%
+    ellipse 66% 68% at 50% 50%,
+    rgba(249, 220, 226, 0.98) 0%,
+    rgba(249, 220, 226, 0.94) 46%,
+    rgba(249, 220, 226, 0.35) 78%,
+    rgba(249, 220, 226, 0.08) 100%
   );
 }
 
@@ -179,9 +119,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
-  .welcome-gold-shimmer,
-  .welcome-cursor,
-  .welcome-gold-glow,
+  .welcome-cursor-dark,
   .animate-welcome-enter {
     animation: none;
   }

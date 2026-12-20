@@ -20,6 +20,7 @@ import {
   users,
   wishlists,
 } from './db/schema.ts';
+import { buildFallbackStorefront, SEED_DISCOUNTS } from './db/catalog-defaults.ts';
 import { ensureSeedData } from './db/seed.ts';
 import {
   hashPasswordScrypt,
@@ -47,6 +48,83 @@ function ensureUploadsDir(): string {
 }
 
 app.use(express.json({ limit: '5mb' }));
+
+function hasDatabaseConfig(): boolean {
+  return Boolean(process.env['SQL_HOST']?.trim() && process.env['SQL_DB_NAME']?.trim());
+}
+
+function filterFallbackProducts(
+  req: Request,
+  fallback: ReturnType<typeof buildFallbackStorefront>,
+) {
+  const q = typeof req.query['q'] === 'string' ? req.query['q'].trim().toLowerCase() : '';
+  const categorySlug = typeof req.query['category'] === 'string' ? req.query['category'].trim() : '';
+  const sizeFilter = typeof req.query['size'] === 'string' ? req.query['size'].trim() : '';
+  const colorFilter = typeof req.query['color'] === 'string' ? req.query['color'].trim().toLowerCase() : '';
+  const collection = typeof req.query['collection'] === 'string' ? req.query['collection'].trim() : '';
+  const minPrice = req.query['minPrice'] ? Number(req.query['minPrice']) : null;
+  const maxPrice = req.query['maxPrice'] ? Number(req.query['maxPrice']) : null;
+  const inStock = req.query['inStock'] === 'true';
+  const onlyPromo = req.query['promo'] === 'true';
+  const sort = typeof req.query['sort'] === 'string' ? req.query['sort'] : 'featured';
+
+  let filtered = [...fallback.products];
+  if (
+    categorySlug &&
+    categorySlug !== 'todos' &&
+    categorySlug !== 'novidades' &&
+    categorySlug !== 'mais-vendidos' &&
+    categorySlug !== 'promocoes'
+  ) {
+    filtered = filtered.filter((p) => p.categorySlug === categorySlug);
+  }
+  if (categorySlug === 'novidades' || collection === 'novidades') {
+    filtered = filtered.filter((p) => p.isNew);
+  }
+  if (categorySlug === 'mais-vendidos' || collection === 'mais-vendidos') {
+    filtered = filtered.filter((p) => p.isBestseller);
+  }
+  if (categorySlug === 'promocoes' || onlyPromo) {
+    filtered = filtered.filter((p) => p.promoPriceCents !== null);
+  }
+  if (q) {
+    filtered = filtered.filter((p) =>
+      `${p.name} ${p.description} ${p.collectionTag ?? ''}`.toLowerCase().includes(q),
+    );
+  }
+  if (inStock) {
+    filtered = filtered.filter((p) => p.stock > 0);
+  }
+  if (sizeFilter) {
+    filtered = filtered.filter((p) => p.sizes.includes(sizeFilter));
+  }
+  if (colorFilter) {
+    filtered = filtered.filter((p) =>
+      p.colors.some((c) => c.name.toLowerCase().includes(colorFilter)),
+    );
+  }
+  if (minPrice !== null && Number.isFinite(minPrice) && minPrice >= 0) {
+    const minCents = Math.round(minPrice * 100);
+    filtered = filtered.filter((p) => (p.promoPriceCents ?? p.priceCents) >= minCents);
+  }
+  if (maxPrice !== null && Number.isFinite(maxPrice) && maxPrice >= 0) {
+    const maxCents = Math.round(maxPrice * 100);
+    filtered = filtered.filter((p) => (p.promoPriceCents ?? p.priceCents) <= maxCents);
+  }
+
+  if (sort === 'price_asc') {
+    filtered.sort((a, b) => (a.promoPriceCents ?? a.priceCents) - (b.promoPriceCents ?? b.priceCents));
+  } else if (sort === 'price_desc') {
+    filtered.sort((a, b) => (b.promoPriceCents ?? b.priceCents) - (a.promoPriceCents ?? a.priceCents));
+  } else if (sort === 'newest') {
+    filtered.sort((a, b) => Number(b.isNew) - Number(a.isNew) || b.id - a.id);
+  } else if (sort === 'bestseller') {
+    filtered.sort((a, b) => Number(b.isBestseller) - Number(a.isBestseller) || b.id - a.id);
+  } else {
+    filtered.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || Number(b.isNew) - Number(a.isNew));
+  }
+  return filtered;
+}
 
 // Lazy single-flight seed initialization (never probes DB on server startup)
 let seedPromise: Promise<void> | null = null;
@@ -221,6 +299,10 @@ app.get('/api/uploads/:filename', (req: Request, res: Response) => {
 // ========================
 
 app.get('/api/bootstrap', async (_req: Request, res: Response) => {
+  if (!hasDatabaseConfig()) {
+    res.json(buildFallbackStorefront());
+    return;
+  }
   try {
     await ensureSeededOnce();
     const [allCategories, allCampaigns, activeProducts] = await Promise.all([
@@ -249,12 +331,16 @@ app.get('/api/bootstrap', async (_req: Request, res: Response) => {
       products: enrichProducts(activeProducts, catMap),
     });
   } catch (error) {
-    console.error('Bootstrap error:', error);
-    res.status(500).json({ error: 'Não foi possível carregar a boutique neste momento.' });
+    console.error('Bootstrap error (serving catalog fallback):', error);
+    res.json(buildFallbackStorefront());
   }
 });
 
 app.get('/api/categories', async (_req: Request, res: Response) => {
+  if (!hasDatabaseConfig()) {
+    res.json({ categories: buildFallbackStorefront().categories });
+    return;
+  }
   try {
     await ensureSeededOnce();
     const [allCats, counts] = await Promise.all([
@@ -276,12 +362,16 @@ app.get('/api/categories', async (_req: Request, res: Response) => {
       })),
     });
   } catch (error) {
-    console.error('Categories error:', error);
-    res.status(500).json({ error: 'Erro ao obter categorias.' });
+    console.error('Categories error (serving fallback):', error);
+    res.json({ categories: buildFallbackStorefront().categories });
   }
 });
 
 app.get('/api/products', async (req: Request, res: Response) => {
+  if (!hasDatabaseConfig()) {
+    res.json({ products: filterFallbackProducts(req, buildFallbackStorefront()) });
+    return;
+  }
   try {
     await ensureSeededOnce();
     const q = typeof req.query['q'] === 'string' ? req.query['q'].trim() : '';
@@ -379,15 +469,28 @@ app.get('/api/products', async (req: Request, res: Response) => {
 
     res.json({ products: filtered });
   } catch (error) {
-    console.error('Products list error:', error);
-    res.status(500).json({ error: 'Erro ao carregar produtos.' });
+    console.error('Products list error (serving fallback):', error);
+    res.json({ products: filterFallbackProducts(req, buildFallbackStorefront()) });
   }
 });
 
 app.get('/api/products/:slug', async (req: Request, res: Response) => {
+  const slug = String(req.params['slug'] ?? '').trim();
+  if (!hasDatabaseConfig()) {
+    const fallback = buildFallbackStorefront();
+    const found = fallback.products.find((p) => p.slug === slug);
+    if (!found) {
+      res.status(404).json({ error: 'Peça não encontrada.' });
+      return;
+    }
+    res.json({
+      product: found,
+      similar: fallback.products.filter((p) => p.id !== found.id).slice(0, 4),
+    });
+    return;
+  }
   try {
     await ensureSeededOnce();
-    const slug = String(req.params['slug'] ?? '').trim();
     const [product] = await db
       .select()
       .from(products)
@@ -419,12 +522,25 @@ app.get('/api/products/:slug', async (req: Request, res: Response) => {
       similar: enrichProducts(similarRows, catMap),
     });
   } catch (error) {
-    console.error('Product detail error:', error);
-    res.status(500).json({ error: 'Erro ao carregar os detalhes da peça.' });
+    console.error('Product detail error (serving fallback):', error);
+    const fallback = buildFallbackStorefront();
+    const found = fallback.products.find((p) => p.slug === slug);
+    if (!found) {
+      res.status(404).json({ error: 'Peça não encontrada.' });
+      return;
+    }
+    res.json({
+      product: found,
+      similar: fallback.products.filter((p) => p.id !== found.id).slice(0, 4),
+    });
   }
 });
 
 app.get('/api/campaigns', async (_req: Request, res: Response) => {
+  if (!hasDatabaseConfig()) {
+    res.json({ campaigns: buildFallbackStorefront().campaigns });
+    return;
+  }
   try {
     await ensureSeededOnce();
     const rows = await db
@@ -434,26 +550,51 @@ app.get('/api/campaigns', async (_req: Request, res: Response) => {
       .orderBy(asc(campaigns.sortOrder), desc(campaigns.createdAt));
     res.json({ campaigns: rows });
   } catch (error) {
-    console.error('Campaigns error:', error);
-    res.status(500).json({ error: 'Erro ao carregar campanhas.' });
+    console.error('Campaigns error (serving fallback):', error);
+    res.json({ campaigns: buildFallbackStorefront().campaigns });
   }
 });
 
 app.post('/api/discount-codes/validate', async (req: Request, res: Response) => {
-  try {
-    await ensureSeededOnce();
-    const parsed = z
-      .object({
-        code: z.string().trim().min(1).max(32),
-        subtotalCents: z.number().int().min(0),
-      })
-      .safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: 'Código inválido.' });
+  const parsed = z
+    .object({
+      code: z.string().trim().min(1).max(32),
+      subtotalCents: z.number().int().min(0),
+    })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Código inválido.' });
+    return;
+  }
+
+  const codeUpper = parsed.data.code.toUpperCase();
+  const validateLocal = () => {
+    const disc = SEED_DISCOUNTS.find((d) => d.code === codeUpper && d.isActive);
+    if (!disc) {
+      res.status(404).json({ error: 'Código de desconto não encontrado ou inativo.' });
       return;
     }
+    if (parsed.data.subtotalCents < disc.minOrderCents) {
+      const formattedMin = new Intl.NumberFormat('pt-AO', { maximumFractionDigits: 0 }).format(
+        Math.round(disc.minOrderCents / 100),
+      );
+      res.status(400).json({ error: `Válido para compras a partir de ${formattedMin} Kz.` });
+      return;
+    }
+    res.json({
+      code: disc.code,
+      discountPercent: disc.discountPercent,
+      discountCents: Math.round((parsed.data.subtotalCents * disc.discountPercent) / 100),
+    });
+  };
 
-    const codeUpper = parsed.data.code.toUpperCase();
+  if (!hasDatabaseConfig()) {
+    validateLocal();
+    return;
+  }
+
+  try {
+    await ensureSeededOnce();
     const [discount] = await db
       .select()
       .from(discountCodes)
@@ -489,8 +630,8 @@ app.post('/api/discount-codes/validate', async (req: Request, res: Response) => 
       discountCents,
     });
   } catch (error) {
-    console.error('Validate discount error:', error);
-    res.status(500).json({ error: 'Erro ao validar o código.' });
+    console.error('Validate discount error (serving fallback):', error);
+    validateLocal();
   }
 });
 
@@ -514,6 +655,12 @@ app.post('/api/newsletter', async (req: Request, res: Response) => {
 
 // Create Order (server-authoritative pricing, stock verification, transactional decrement)
 app.post('/api/orders', optionalAuth, async (req: AuthRequest, res: Response) => {
+  if (!hasDatabaseConfig()) {
+    res.status(503).json({
+      error: 'A base de dados de encomendas ainda não está ligada neste servidor. Pode concluir a encomenda diretamente pelo WhatsApp +244 938 618 968.',
+    });
+    return;
+  }
   try {
     await ensureSeededOnce();
     const parsed = createOrderSchema.safeParse(req.body);
@@ -822,27 +969,37 @@ app.post('/api/account/wishlist/toggle', requireAuth, async (req: AuthRequest, r
 // ========================
 
 app.get('/api/admin/auth/status', async (_req: Request, res: Response) => {
+  const envPassword = process.env['ADMIN_PASSWORD']?.trim();
+  if (envPassword) {
+    res.json({ configured: true, source: 'env', dbAvailable: hasDatabaseConfig() });
+    return;
+  }
+  if (!hasDatabaseConfig()) {
+    res.json({ configured: false, source: 'unconfigured', dbAvailable: false });
+    return;
+  }
   try {
-    const envPassword = process.env['ADMIN_PASSWORD']?.trim();
-    if (envPassword) {
-      res.json({ configured: true, source: 'env' });
-      return;
-    }
     const [row] = await db.select({ id: adminAuthSettings.id }).from(adminAuthSettings).limit(1);
-    res.json({ configured: Boolean(row), source: row ? 'db' : 'unset' });
+    res.json({ configured: Boolean(row), source: row ? 'db' : 'unset', dbAvailable: true });
   } catch (error) {
     console.error('Admin auth status error:', error);
-    res.status(500).json({ error: 'Erro ao verificar estado da administração.' });
+    res.json({ configured: false, source: 'unconfigured', dbAvailable: false });
   }
 });
 
 app.post('/api/admin/auth/setup', async (req: Request, res: Response) => {
+  const envPassword = process.env['ADMIN_PASSWORD']?.trim();
+  if (envPassword) {
+    res.status(403).json({ error: 'As credenciais já estão configuradas no servidor.' });
+    return;
+  }
+  if (!hasDatabaseConfig()) {
+    res.status(503).json({
+      error: 'Configure as variáveis de ambiente ADMIN_PHONE e ADMIN_PASSWORD nas definições do projeto na Vercel para ativar o painel administrativo.',
+    });
+    return;
+  }
   try {
-    const envPassword = process.env['ADMIN_PASSWORD']?.trim();
-    if (envPassword) {
-      res.status(403).json({ error: 'As credenciais já estão configuradas no servidor.' });
-      return;
-    }
     const [existing] = await db.select().from(adminAuthSettings).limit(1);
     if (existing) {
       res.status(403).json({ error: 'O acesso administrativo já foi ativado.' });
@@ -876,41 +1033,50 @@ app.post('/api/admin/auth/setup', async (req: Request, res: Response) => {
     res.status(201).json({ token, phone: normalizedPhone });
   } catch (error) {
     console.error('Admin auth setup error:', error);
-    res.status(500).json({ error: 'Não foi possível ativar as credenciais.' });
+    res.status(503).json({
+      error: 'Não foi possível ligar à base de dados. Configure ADMIN_PHONE e ADMIN_PASSWORD nas variáveis de ambiente da Vercel.',
+    });
   }
 });
 
 app.post('/api/admin/auth/login', async (req: Request, res: Response) => {
+  const parsed = z
+    .object({
+      phone: z.string().trim().min(6).max(25),
+      password: z.string().min(1).max(100),
+    })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Preencha o número e a senha.' });
+    return;
+  }
+
+  const inputPhone = normalizeAngolaPhone(parsed.data.phone);
+  const envPassword = process.env['ADMIN_PASSWORD']?.trim();
+  const envPhone = process.env['ADMIN_PHONE']?.trim();
+
+  if (envPassword) {
+    const phoneOk = envPhone
+      ? verifyPlaintextConstantTime(inputPhone, normalizeAngolaPhone(envPhone))
+      : true;
+    const passOk = verifyPlaintextConstantTime(parsed.data.password, envPassword);
+    if (!phoneOk || !passOk) {
+      res.status(401).json({ error: 'Número ou senha incorretos.' });
+      return;
+    }
+    const token = signAdminToken(inputPhone);
+    res.json({ token, phone: inputPhone });
+    return;
+  }
+
+  if (!hasDatabaseConfig()) {
+    res.status(503).json({
+      error: 'Configure as variáveis de ambiente ADMIN_PHONE e ADMIN_PASSWORD nas definições do projeto na Vercel para iniciar sessão como administrador.',
+    });
+    return;
+  }
+
   try {
-    const parsed = z
-      .object({
-        phone: z.string().trim().min(6).max(25),
-        password: z.string().min(1).max(100),
-      })
-      .safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: 'Preencha o número e a senha.' });
-      return;
-    }
-
-    const inputPhone = normalizeAngolaPhone(parsed.data.phone);
-    const envPassword = process.env['ADMIN_PASSWORD']?.trim();
-    const envPhone = process.env['ADMIN_PHONE']?.trim();
-
-    if (envPassword) {
-      const phoneOk = envPhone
-        ? verifyPlaintextConstantTime(inputPhone, normalizeAngolaPhone(envPhone))
-        : true;
-      const passOk = verifyPlaintextConstantTime(parsed.data.password, envPassword);
-      if (!phoneOk || !passOk) {
-        res.status(401).json({ error: 'Número ou senha incorretos.' });
-        return;
-      }
-      const token = signAdminToken(inputPhone);
-      res.json({ token, phone: inputPhone });
-      return;
-    }
-
     const [stored] = await db.select().from(adminAuthSettings).limit(1);
     if (!stored) {
       res.status(400).json({ error: 'Configure primeiro as credenciais de administração.' });
@@ -928,7 +1094,9 @@ app.post('/api/admin/auth/login', async (req: Request, res: Response) => {
     res.json({ token, phone: stored.phone });
   } catch (error) {
     console.error('Admin login error:', error);
-    res.status(500).json({ error: 'Erro ao validar acesso.' });
+    res.status(503).json({
+      error: 'Base de dados indisponível neste servidor. Configure ADMIN_PHONE e ADMIN_PASSWORD nas variáveis de ambiente da Vercel.',
+    });
   }
 });
 

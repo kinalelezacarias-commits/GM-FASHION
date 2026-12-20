@@ -69,6 +69,7 @@ export function AdminPage({
   // In-memory phone+password admin session (never stored in localStorage)
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [authConfigured, setAuthConfigured] = useState<boolean | null>(null);
+  const [authSource, setAuthSource] = useState<'env' | 'db' | 'unset' | 'unconfigured' | null>(null);
   const [loginPhone, setLoginPhone] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -129,9 +130,21 @@ export function AdminPage({
 
   useEffect(() => {
     fetch('/api/admin/auth/status')
-      .then((res) => res.json())
-      .then((data) => setAuthConfigured(Boolean(data.configured)))
-      .catch(() => setAuthConfigured(true));
+      .then(async (res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          setAuthConfigured(true);
+          setAuthSource('unconfigured');
+          return;
+        }
+        const data = await res.json();
+        setAuthConfigured(Boolean(data.configured));
+        setAuthSource(data.source ?? null);
+      })
+      .catch(() => {
+        setAuthConfigured(true);
+        setAuthSource('unconfigured');
+      });
   }, []);
 
   const flash = (msg: string) => {
@@ -177,7 +190,10 @@ export function AdminPage({
     setLoginError('');
     setLoginBusy(true);
     try {
-      const endpoint = authConfigured === false ? '/api/admin/auth/setup' : '/api/admin/auth/login';
+      const endpoint =
+        authConfigured === false && authSource === 'unset'
+          ? '/api/admin/auth/setup'
+          : '/api/admin/auth/login';
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -186,16 +202,27 @@ export function AdminPage({
           password: loginPassword,
         }),
       });
-      const data = await res.json();
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await res.json() : null;
       if (!res.ok) {
-        setLoginError(data.error || 'Credenciais inválidas.');
+        setLoginError(
+          data?.error ||
+            'Não foi possível validar o acesso. Verifique se ADMIN_PHONE e ADMIN_PASSWORD estão configurados na Vercel.',
+        );
+        return;
+      }
+      if (!data?.token) {
+        setLoginError('Resposta inesperada do servidor. Tente novamente.');
         return;
       }
       setAuthConfigured(true);
+      setAuthSource(null);
       setAdminToken(data.token);
       setLoginPassword('');
     } catch {
-      setLoginError('Não foi possível validar o acesso agora.');
+      setLoginError(
+        'Sem ligação ao servidor de autenticação. Verifique as variáveis de ambiente na Vercel.',
+      );
     } finally {
       setLoginBusy(false);
     }
@@ -432,6 +459,14 @@ export function AdminPage({
           onSubmit={handlePhoneAdminSubmit}
           className="border border-[#C5A46D]/40 bg-[#FAF8F5] p-6 sm:p-8 space-y-4"
         >
+          {authSource === 'unconfigured' && (
+            <div className="border border-[#C5A46D]/50 bg-[#FBF2F0] px-4 py-3 text-xs leading-relaxed text-[#5E5250]">
+              Para iniciar sessão no servidor da Vercel, adicione as variáveis{' '}
+              <strong className="text-[#171515]">ADMIN_PHONE</strong> e{' '}
+              <strong className="text-[#171515]">ADMIN_PASSWORD</strong> (e opcionalmente{' '}
+              <strong className="text-[#171515]">SQL_*</strong>) nas definições do projeto.
+            </div>
+          )}
           <label className="block space-y-1.5">
             <span className="text-xs text-[#5E5250]">Número de telefone (Angola)</span>
             <input

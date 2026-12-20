@@ -95,7 +95,7 @@ export function CheckoutPage({
           street: street.trim(),
           city: city.trim(),
           postalCode: postalCode.trim(),
-          country: country.trim() || 'Portugal',
+          country: country.trim() || 'Angola',
           phone: customerPhone.trim(),
         },
         deliveryMethod,

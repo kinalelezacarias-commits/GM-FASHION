@@ -5,17 +5,17 @@ interface WelcomeSplashProps {
 }
 
 const FASHION_TEXT = 'FASHION';
-const WELCOME_LINE_1 = 'Bem-vinda à';
-const WELCOME_LINE_2 = 'GM Fashion';
+const WELCOME_TEXT = 'Bem-vinda à GM Fashion';
+const SLOGAN_TEXT = 'A TUA ELEGÂNCIA, A TUA ESSÊNCIA.';
 
-type Phase = 'gm' | 'fashion' | 'line1' | 'line2' | 'shimmer' | 'ready';
+type Phase = 'gm' | 'fashion' | 'welcome' | 'slogan' | 'ready';
 
 export function WelcomeSplash({ onEnter }: WelcomeSplashProps) {
   const [phase, setPhase] = useState<Phase>('gm');
   const [gmVisible, setGmVisible] = useState(false);
-  const [fashionText, setFashionText] = useState('');
-  const [line1Text, setLine1Text] = useState('');
-  const [line2Text, setLine2Text] = useState('');
+  const [fashionLen, setFashionLen] = useState(0);
+  const [welcomeLen, setWelcomeLen] = useState(0);
+  const [sloganLen, setSloganLen] = useState(0);
   const [exiting, setExiting] = useState(false);
 
   // Lock body scroll while welcome presentation is visible
@@ -27,7 +27,7 @@ export function WelcomeSplash({ onEnter }: WelcomeSplashProps) {
     };
   }, []);
 
-  // Controlled typewriter sequence
+  // Controlled state-based typewriter sequence (strict index slicing guarantees zero duplicates)
   useEffect(() => {
     let cancelled = false;
     const timers: number[] = [];
@@ -38,17 +38,20 @@ export function WelcomeSplash({ onEnter }: WelcomeSplashProps) {
         timers.push(id);
       });
 
-    const typeString = async (
-      fullText: string,
-      setter: (val: string) => void,
+    const typeByLength = async (
+      text: string,
+      setLen: (n: number) => void,
       baseMs: number,
       jitterMs: number,
     ) => {
-      for (let i = 1; i <= fullText.length; i += 1) {
+      for (let i = 1; i <= text.length; i += 1) {
         if (cancelled) return;
-        setter(fullText.slice(0, i));
-        const ch = fullText[i - 1];
-        const delay = ch === ' ' ? baseMs * 1.15 : baseMs + Math.round(Math.random() * jitterMs);
+        setLen(i);
+        const ch = text[i - 1];
+        const delay =
+          ch === ' '
+            ? Math.round(baseMs * 1.1)
+            : baseMs + Math.round(Math.random() * jitterMs);
         await wait(delay);
       }
     };
@@ -57,47 +60,42 @@ export function WelcomeSplash({ onEnter }: WelcomeSplashProps) {
       const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       if (reducedMotion) {
         setGmVisible(true);
-        setFashionText(FASHION_TEXT);
-        setLine1Text(WELCOME_LINE_1);
-        setLine2Text(WELCOME_LINE_2);
+        setFashionLen(FASHION_TEXT.length);
+        setWelcomeLen(WELCOME_TEXT.length);
+        setSloganLen(SLOGAN_TEXT.length);
         setPhase('ready');
         return;
       }
 
-      // 1. GM monogram emerges
+      // 1. GM monogram appears smoothly
       await wait(220);
       if (cancelled) return;
       setGmVisible(true);
-      await wait(950);
+      await wait(900);
       if (cancelled) return;
 
-      // 2. "FASHION" typed letter by letter
+      // 2. FASHION typed letter by letter
       setPhase('fashion');
-      await typeString(FASHION_TEXT, setFashionText, 125, 35);
+      await typeByLength(FASHION_TEXT, setFashionLen, 120, 32);
       if (cancelled) return;
-      await wait(420);
-      if (cancelled) return;
-
-      // 3. "Bem-vinda à" typed letter by letter
-      setPhase('line1');
-      await typeString(WELCOME_LINE_1, setLine1Text, 80, 28);
-      if (cancelled) return;
-      await wait(220);
+      await wait(380);
       if (cancelled) return;
 
-      // 4. "GM Fashion" typed letter by letter
-      setPhase('line2');
-      await typeString(WELCOME_LINE_2, setLine2Text, 92, 30);
+      // 3. "Bem-vinda à GM Fashion" typed letter by letter
+      setPhase('welcome');
+      await typeByLength(WELCOME_TEXT, setWelcomeLen, 72, 26);
+      if (cancelled) return;
+      await wait(380);
       if (cancelled) return;
 
-      // 5. Pause + subtle golden shimmer sweep
-      await wait(300);
-      if (cancelled) return;
-      setPhase('shimmer');
-      await wait(1250);
+      // 4. "A TUA ELEGÂNCIA, A TUA ESSÊNCIA." typed letter by letter
+      setPhase('slogan');
+      await typeByLength(SLOGAN_TEXT, setSloganLen, 52, 18);
       if (cancelled) return;
 
-      // 6. Reveal "ENTRAR NA LOJA" button
+      // 5. Short graceful pause, cursor vanishes, then reveal button
+      await wait(450);
+      if (cancelled) return;
       setPhase('ready');
     };
 
@@ -114,46 +112,41 @@ export function WelcomeSplash({ onEnter }: WelcomeSplashProps) {
     setExiting(true);
     window.setTimeout(() => {
       onEnter();
-    }, 680);
+    }, 620);
   };
 
-  const isShimmering = phase === 'shimmer' || phase === 'ready';
-  const showLines = phase !== 'gm';
+  const fashionText = FASHION_TEXT.slice(0, fashionLen);
+  const welcomeText = WELCOME_TEXT.slice(0, welcomeLen);
+  const sloganText = SLOGAN_TEXT.slice(0, sloganLen);
+  const showHairlines = phase !== 'gm';
+  const showCrown = phase === 'slogan' || phase === 'ready';
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Bem-vinda à GM Fashion"
-      className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#040404] transition-all duration-700 ease-out ${
-        exiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
+      className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#F9DCE2] transition-all duration-700 ease-out ${
+        exiting ? 'opacity-0 scale-[1.02] pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
-      {/* Attached flyer used as the sumptuous black silk & metallic gold visual backdrop */}
+      {/* Attached soft blush pink flyer used as main visual reference & silk corner frame */}
       <img
-        src="/assets/aistudio/Ecr__de_Boas-Vindas_GM_Fashion_a9685988.png"
+        src="/assets/aistudio/Eleg_ncia_em_Blush_Rosa_64f0c74b.png"
         alt=""
         aria-hidden="true"
         loading="eager"
-        className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-[1800ms] ease-out ${
-          gmVisible ? 'opacity-85' : 'opacity-30'
+        className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-[1400ms] ease-out ${
+          gmVisible ? 'opacity-100' : 'opacity-60'
         }`}
       />
 
-      {/* Obsidian radial vignette keeps the silk edges & gold rim light visible while giving a clean black stage for live typing */}
-      <div className="welcome-silk-mask absolute inset-0" aria-hidden="true" />
+      {/* Blush pink radial mask preserves the rose-gold corner ribbons while keeping the center clean for live typing */}
+      <div className="welcome-pink-mask absolute inset-0" aria-hidden="true" />
 
-      {/* Subtle golden aura appearing gently after completion */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute h-[340px] w-[340px] sm:h-[480px] sm:w-[480px] rounded-full bg-[radial-gradient(circle,rgba(218,184,114,0.2)_0%,rgba(197,164,109,0.06)_42%,transparent_72%)] ${
-          isShimmering ? 'welcome-gold-glow' : 'opacity-0'
-        }`}
-      />
-
-      {/* Minimalist centered brand composition */}
-      <div className="relative z-10 flex w-full max-w-2xl flex-col items-center px-6 py-10 text-center">
-        {/* 1. GM Monogram with delicate sweeping arc inspired by the flyer */}
+      {/* Minimalist centered composition matching the blush flyer */}
+      <div className="relative z-10 flex w-full max-w-3xl flex-col items-center px-5 py-10 sm:px-8 text-center">
+        {/* 1. GM Monogram with delicate sweeping arc */}
         <div
           className={`relative flex flex-col items-center transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             gmVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-2 scale-95'
@@ -161,126 +154,120 @@ export function WelcomeSplash({ onEnter }: WelcomeSplashProps) {
         >
           <div className="relative inline-flex items-center justify-center">
             <span
-              className={`font-serif-display font-semibold tracking-[0.02em] select-none leading-[0.82] text-[88px] sm:text-[124px] md:text-[148px] ${
-                isShimmering ? 'welcome-gold-shimmer' : 'welcome-gold-foil'
-              }`}
-              style={{ filter: 'drop-shadow(0 8px 28px rgba(197, 164, 109, 0.24))' }}
+              className="font-serif-display font-semibold tracking-[0.02em] select-none leading-[0.82] text-[#171515]"
+              style={{ fontSize: 'clamp(4.6rem, 16vw, 9.25rem)' }}
             >
               GM
             </span>
 
-            {/* Sweeping gold accent arc echoing the attached flyer */}
+            {/* Sweeping signature arc echoing the official blush flyer */}
             <svg
               viewBox="0 0 260 110"
               aria-hidden="true"
               className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-1000 ${
-                gmVisible ? 'opacity-90' : 'opacity-0'
+                gmVisible ? 'opacity-95' : 'opacity-0'
               }`}
             >
-              <defs>
-                <linearGradient id="gmArcGold" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#9e7b3f" stopOpacity="0" />
-                  <stop offset="28%" stopColor="#d9b773" />
-                  <stop offset="56%" stopColor="#fff0c0" />
-                  <stop offset="85%" stopColor="#c5a46d" />
-                  <stop offset="100%" stopColor="#9e7b3f" stopOpacity="0" />
-                </linearGradient>
-              </defs>
               <path
-                d="M 18 96 Q 112 24 242 36"
+                d="M 16 96 Q 116 24 242 36"
                 fill="none"
-                stroke="url(#gmArcGold)"
-                strokeWidth="2.4"
+                stroke="#171515"
+                strokeWidth="3"
                 strokeLinecap="round"
               />
             </svg>
           </div>
         </div>
 
-        {/* 2. FASHION typed letter by letter flanked by subtle gold hairlines */}
-        <div className="mt-4 sm:mt-5 flex w-full max-w-[440px] items-center justify-center gap-3 sm:gap-5 min-h-[28px]">
+        {/* 2. FASHION typed letter by letter flanked by delicate hairlines */}
+        <div className="mt-3 sm:mt-4 flex w-full max-w-[460px] items-center justify-center gap-3 sm:gap-5 min-h-[30px]">
           <span
             aria-hidden="true"
-            className={`h-px flex-1 bg-gradient-to-r from-transparent via-[#C5A46D]/65 to-[#E5C989] transition-transform duration-1000 origin-right ${
-              showLines ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0'
+            className={`h-px flex-1 bg-gradient-to-r from-transparent via-[#9B6B73]/55 to-[#171515]/80 transition-transform duration-1000 origin-right ${
+              showHairlines ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0'
             }`}
           />
           <p
             aria-label="FASHION"
-            className={`font-serif-display font-normal text-lg sm:text-2xl tracking-[0.42em] pl-[0.42em] whitespace-nowrap min-h-[1.3em] ${
-              isShimmering ? 'welcome-gold-shimmer' : 'text-[#E0C387]'
-            }`}
+            className="font-serif-display font-normal text-[#171515] whitespace-nowrap min-h-[1.3em]"
+            style={{
+              fontSize: 'clamp(1.05rem, 3.2vw, 1.75rem)',
+              letterSpacing: '0.42em',
+              paddingLeft: '0.42em',
+            }}
           >
             {fashionText}
             {phase === 'fashion' && (
-              <span className="welcome-cursor ml-1 h-4 sm:h-5" aria-hidden="true" />
+              <span className="welcome-cursor-dark ml-0.5 h-4 sm:h-5" aria-hidden="true" />
             )}
           </p>
           <span
             aria-hidden="true"
-            className={`h-px flex-1 bg-gradient-to-l from-transparent via-[#C5A46D]/65 to-[#E5C989] transition-transform duration-1000 origin-left ${
-              showLines ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0'
+            className={`h-px flex-1 bg-gradient-to-l from-transparent via-[#9B6B73]/55 to-[#171515]/80 transition-transform duration-1000 origin-left ${
+              showHairlines ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0'
             }`}
           />
         </div>
 
-        {/* 3. Welcome message typed in real time */}
-        <div className="mt-7 sm:mt-9 flex flex-col items-center space-y-1 min-h-[112px] sm:min-h-[138px]">
+        {/* 3. "Bem-vinda à GM Fashion" typed letter by letter in refined script */}
+        <div className="mt-6 sm:mt-8 min-h-[58px] sm:min-h-[76px] flex items-center justify-center px-2">
           <p
-            aria-label="Bem-vinda à"
-            className={`font-script-welcome text-[42px] sm:text-[58px] leading-[1.08] tracking-[0.01em] whitespace-nowrap ${
-              isShimmering ? 'welcome-gold-shimmer' : 'text-[#EAD39C]'
-            }`}
+            aria-label="Bem-vinda à GM Fashion"
+            className="font-script-welcome text-[#171515] leading-[1.15]"
+            style={{ fontSize: 'clamp(2.15rem, 7.2vw, 4.15rem)' }}
           >
-            {line1Text}
-            {phase === 'line1' && (
-              <span className="welcome-cursor ml-1 h-7 sm:h-9" aria-hidden="true" />
-            )}
-          </p>
-
-          <p
-            aria-label="GM Fashion"
-            className={`font-serif-display italic font-normal text-[34px] sm:text-[48px] leading-[1.06] tracking-[0.04em] whitespace-nowrap ${
-              isShimmering ? 'welcome-gold-shimmer' : 'text-[#E5C989]'
-            }`}
-          >
-            {line2Text}
-            {phase === 'line2' && (
-              <span className="welcome-cursor ml-1.5 h-6 sm:h-8" aria-hidden="true" />
+            {welcomeText}
+            {phase === 'welcome' && (
+              <span className="welcome-cursor-dark ml-1 h-7 sm:h-10" aria-hidden="true" />
             )}
           </p>
         </div>
 
-        {/* Delicate diamond emblem divider echoing the flyer */}
+        {/* Minimalist crown emblem divider echoing the pink flyer */}
         <div
           aria-hidden="true"
-          className={`mt-5 sm:mt-7 flex w-48 sm:w-64 items-center justify-center gap-3 transition-opacity duration-1000 ${
-            isShimmering ? 'opacity-90' : 'opacity-0'
+          className={`mt-4 sm:mt-6 flex w-44 sm:w-64 items-center justify-center gap-3 transition-opacity duration-700 ${
+            showCrown ? 'opacity-90' : 'opacity-0'
           }`}
         >
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C5A46D]/70" />
+          <span className="h-px flex-1 bg-[#171515]/55" />
           <svg
-            viewBox="0 0 24 20"
-            className="h-4 w-4 text-[#E0C387] shrink-0"
+            viewBox="0 0 28 20"
+            className="h-4 w-5 sm:h-5 sm:w-6 text-[#171515] shrink-0"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.2"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            <path d="M5 2h14l4 5.5L12 18 1 7.5 5 2Z" />
-            <path d="M1 7.5h22M8 2l-1 5.5L12 18l5-10.5L16 2" />
+            <path d="M3 16L2 6l6.5 4L14 3l5.5 7L26 6l-1 10H3Z" />
           </svg>
-          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C5A46D]/70" />
+          <span className="h-px flex-1 bg-[#171515]/55" />
         </div>
 
-        {/* 4. Enter button appears smoothly strictly after animation finishes */}
-        <div className="mt-9 sm:mt-11 min-h-[52px] flex items-center justify-center">
+        {/* 4. "A TUA ELEGÂNCIA, A TUA ESSÊNCIA." typed letter by letter */}
+        <div className="mt-4 sm:mt-5 min-h-[34px] flex items-center justify-center px-2">
+          <p
+            aria-label="A TUA ELEGÂNCIA, A TUA ESSÊNCIA."
+            className="font-sans font-normal text-[#171515]/90 uppercase tracking-[0.2em] sm:tracking-[0.28em]"
+            style={{ fontSize: 'clamp(0.68rem, 1.8vw, 0.92rem)' }}
+          >
+            {sloganText}
+            {phase === 'slogan' && (
+              <span className="welcome-cursor-dark ml-1 h-3.5" aria-hidden="true" />
+            )}
+          </p>
+        </div>
+
+        {/* 5. Enter button appears strictly after all typing completes */}
+        <div className="mt-8 sm:mt-10 min-h-[50px] flex items-center justify-center">
           {phase === 'ready' && (
             <button
               type="button"
               onClick={handleEnter}
-              className="animate-welcome-enter group relative overflow-hidden border border-[#C5A46D]/80 bg-[#0A0908]/80 px-10 py-3.5 text-xs font-medium tracking-[0.26em] text-[#F1DBA5] backdrop-blur-sm transition-all duration-500 hover:border-[#F3DCA0] hover:bg-[#C5A46D] hover:text-[#0B0A09] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F3DCA0] cursor-pointer"
+              className="animate-welcome-enter rounded-md bg-[#171515] px-9 py-3.5 text-xs font-medium tracking-[0.22em] text-[#FAF8F5] shadow-md transition-all duration-300 hover:bg-[#9B6B73] hover:text-white hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#171515] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F9DCE2] cursor-pointer"
             >
-              <span className="relative z-10">ENTRAR NA LOJA</span>
+              ENTRAR NA LOJA
             </button>
           )}
         </div>

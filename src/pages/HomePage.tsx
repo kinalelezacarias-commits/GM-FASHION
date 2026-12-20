@@ -42,14 +42,14 @@ export function HomePage({
     <main className="w-full">
       {/* 1. Split Editorial Hero — showcases the user's real portrait photos without cropping */}
       <section className="w-full bg-gradient-to-br from-[#FBF2F0] via-[#F6E6E2] to-[#F2EAE2] border-b border-[#C5A46D]/25">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-6 py-12 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:px-16 lg:py-16">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-8 px-4 py-10 sm:gap-10 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:px-16 lg:py-16">
           <div className="lg:col-span-6 animate-fade-up">
-            <p className="text-[12px] font-medium tracking-[0.18em] text-[#987842]">
+            <p className="text-[11px] sm:text-[12px] font-medium tracking-[0.18em] text-[#987842]">
               GM FASHION · {heroCampaign?.badgeText || 'Nova Coleção'}
             </p>
             <h1
-              className="mt-4 font-serif-display font-medium leading-[1.04] tracking-[0.02em] text-[#171515]"
-              style={{ fontSize: 'clamp(2.65rem, 5vw, 4.5rem)', textWrap: 'balance' }}
+              className="mt-3 sm:mt-4 font-serif-display font-medium leading-[1.06] tracking-[0.02em] text-[#171515]"
+              style={{ fontSize: 'clamp(2.15rem, 5.2vw, 4.5rem)', textWrap: 'balance' }}
             >
               A ELEGÂNCIA COMEÇA EM TI.
             </h1>
@@ -75,7 +75,7 @@ export function HomePage({
             </div>
           </div>
 
-          <div className="lg:col-span-6 grid grid-cols-12 gap-3 sm:gap-4 items-stretch">
+          <div className="lg:col-span-6 grid grid-cols-12 gap-2.5 sm:gap-4 items-stretch">
             <div className="col-span-7 overflow-hidden border border-[#C5A46D]/35 bg-[#FAF8F5] aspect-[3/4]">
               <SafeImage
                 src={heroCampaign?.imageUrl || HERO_FALLBACK}
@@ -84,8 +84,8 @@ export function HomePage({
                 className="h-full w-full object-cover object-center"
               />
             </div>
-            <div className="col-span-5 flex flex-col gap-3 sm:gap-4">
-              <div className="flex-1 overflow-hidden border border-[#C5A46D]/35 bg-[#FAF8F5]">
+            <div className="col-span-5 grid grid-rows-2 gap-2.5 sm:gap-4 min-h-0">
+              <div className="overflow-hidden border border-[#C5A46D]/35 bg-[#FAF8F5] min-h-0">
                 <SafeImage
                   src="/assets/aistudio/Fnz_a24024e7.jpeg"
                   alt="Conjunto Elegance Branco e Preto"
@@ -93,7 +93,7 @@ export function HomePage({
                   className="h-full w-full object-cover object-center"
                 />
               </div>
-              <div className="flex-1 overflow-hidden border border-[#C5A46D]/35 bg-[#FAF8F5]">
+              <div className="overflow-hidden border border-[#C5A46D]/35 bg-[#FAF8F5] min-h-0">
                 <SafeImage
                   src="/assets/aistudio/ff_85282e7e.jpeg"
                   alt="Conjunto Top e Saia em Camadas"
@@ -168,7 +168,7 @@ export function HomePage({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 lg:gap-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-5">
           {newArrivals.map((product) => (
             <ProductCard
               key={product.id}
