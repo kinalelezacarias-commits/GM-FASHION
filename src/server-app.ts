@@ -636,6 +636,10 @@ app.post('/api/discount-codes/validate', async (req: Request, res: Response) => 
 });
 
 app.post('/api/newsletter', async (req: Request, res: Response) => {
+  if (!hasDatabaseConfig()) {
+    res.json({ ok: true, message: 'Bem-vinda ao círculo privado GM FASHION.' });
+    return;
+  }
   try {
     const parsed = z.object({ email: z.string().trim().email().max(160) }).safeParse(req.body);
     if (!parsed.success) {
@@ -805,6 +809,12 @@ app.post('/api/orders', optionalAuth, async (req: AuthRequest, res: Response) =>
 
 // Public Order Tracking (requires exact orderNumber + email)
 app.get('/api/orders/track', async (req: Request, res: Response) => {
+  if (!hasDatabaseConfig()) {
+    res.status(503).json({
+      error: 'O rastreio automático ainda não está ligado neste servidor. Fale connosco no WhatsApp +244 938 618 968 para acompanhar a sua encomenda.',
+    });
+    return;
+  }
   try {
     const orderNumber = typeof req.query['orderNumber'] === 'string' ? req.query['orderNumber'].trim().toUpperCase() : '';
     const email = typeof req.query['email'] === 'string' ? req.query['email'].trim().toLowerCase() : '';

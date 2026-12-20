@@ -48,9 +48,17 @@ export const requireAuth = async (
     return;
   }
 
+  const hasDb = Boolean(process.env['SQL_HOST']?.trim() && process.env['SQL_DB_NAME']?.trim());
+
   try {
     const decoded = await adminAuth.verifyIdToken(token);
     req.user = decoded;
+    if (!hasDb) {
+      res.status(503).json({
+        error: 'A base de dados de clientes ainda não está ligada neste servidor.',
+      });
+      return;
+    }
     const dbUser = await getOrCreateUser(
       decoded.uid,
       decoded.email ?? '',
@@ -77,6 +85,12 @@ export const optionalAuth = async (
 
   const token = authHeader.slice('Bearer '.length).trim();
   if (!token || token.startsWith('adm.')) {
+    next();
+    return;
+  }
+
+  const hasDb = Boolean(process.env['SQL_HOST']?.trim() && process.env['SQL_DB_NAME']?.trim());
+  if (!hasDb) {
     next();
     return;
   }

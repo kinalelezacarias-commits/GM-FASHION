@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { CartDrawer } from './components/CartDrawer';
@@ -9,7 +9,16 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { WelcomeSplash } from './components/WelcomeSplash';
 import { WhatsAppFloatingButton } from './components/WhatsAppButton';
-import { auth, authFetch, logOut, signInWithGoogle } from './lib/firebase';
+import {
+  auth,
+  authFetch,
+  logOut,
+  mapFirebaseAuthError,
+  resetPassword,
+  signInWithEmail,
+  signInWithGoogle,
+  signUpWithEmail,
+} from './lib/firebase';
 import { buildFallbackStorefront } from './db/catalog-defaults';
 import { AccountPage } from './pages/AccountPage';
 import { AdminPage } from './pages/AdminPage';
@@ -165,24 +174,47 @@ export default function App() {
     loadBootstrap();
   }, [loadBootstrap]);
 
-  const loadAccount = useCallback(async () => {
+  const loadAccount = useCallback(async (fbUserOverride?: FirebaseUser | null) => {
+    const activeFbUser = fbUserOverride ?? auth.currentUser;
+    if (!activeFbUser) return;
+
+    const fallbackProfile: UserProfileDTO = {
+      id: 0,
+      uid: activeFbUser.uid,
+      email: activeFbUser.email ?? '',
+      fullName: activeFbUser.displayName ?? '',
+      phone: activeFbUser.phoneNumber ?? '',
+      role: 'customer',
+    };
+
     try {
       const res = await authFetch('/api/account/me');
-      if (!res.ok) return;
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
+        // Keep the customer signed in via Firebase even if the backend DB is not connected yet
+        setUser(fallbackProfile);
+        setAddresses([]);
+        setOrders([]);
+        setServerWishlistIds(null);
+        return;
+      }
       const data = await res.json();
-      setUser(data.user ?? null);
+      setUser(data.user ?? fallbackProfile);
       setAddresses(data.addresses ?? []);
       setOrders(data.orders ?? []);
       setServerWishlistIds(data.wishlistProductIds ?? []);
     } catch {
-      // ignore if signed out
+      setUser(fallbackProfile);
+      setAddresses([]);
+      setOrders([]);
+      setServerWishlistIds(null);
     }
   }, []);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       if (fbUser) {
-        await loadAccount();
+        await loadAccount(fbUser);
       } else {
         setUser(null);
         setAddresses([]);
@@ -194,13 +226,59 @@ export default function App() {
     return () => unsubscribe();
   }, [loadAccount]);
 
-  const handleSignIn = async () => {
+  const handleSignIn = async (): Promise<string | null> => {
     try {
-      await signInWithGoogle();
-      await loadAccount();
+      const cred = await signInWithGoogle();
+      await loadAccount(cred.user);
       showToast('Sessão iniciada com sucesso.');
-    } catch {
-      showToast('Não foi possível iniciar sessão neste momento.');
+      return null;
+    } catch (error) {
+      const msg = mapFirebaseAuthError(error);
+      showToast(msg);
+      return msg;
+    }
+  };
+
+  const handleEmailSignIn = async (email: string, password: string): Promise<string | null> => {
+    try {
+      const cred = await signInWithEmail(email, password);
+      await loadAccount(cred.user);
+      showToast('Sessão iniciada com sucesso.');
+      return null;
+    } catch (error) {
+      const msg = mapFirebaseAuthError(error);
+      return msg;
+    }
+  };
+
+  const handleEmailSignUp = async (
+    email: string,
+    password: string,
+    fullName: string,
+  ): Promise<string | null> => {
+    try {
+      const cred = await signUpWithEmail(email, password, fullName);
+      await loadAccount(cred.user);
+      showToast('Conta criada com sucesso. Bem-vinda à GM FASHION.');
+      return null;
+    } catch (error) {
+      const msg = mapFirebaseAuthError(error);
+      return msg;
+    }
+  };
+
+  const handlePasswordReset = async (email: string): Promise<{ ok: boolean; message: string }> => {
+    try {
+      await resetPassword(email);
+      return {
+        ok: true,
+        message: 'Enviámos um email para redefinir a tua senha. Verifica a caixa de entrada.',
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        message: mapFirebaseAuthError(error),
+      };
     }
   };
 
@@ -219,7 +297,7 @@ export default function App() {
   );
 
   const handleToggleWishlist = async (productId: number) => {
-    if (user) {
+    if (user && user.id > 0) {
       try {
         const res = await authFetch('/api/account/wishlist/toggle', {
           method: 'POST',
@@ -229,11 +307,11 @@ export default function App() {
           const data = await res.json();
           setServerWishlistIds(data.wishlistProductIds ?? []);
           showToast('Lista de desejos atualizada.');
+          return;
         }
       } catch {
-        showToast('Erro ao atualizar favoritos.');
+        // fall through to local wishlist toggle
       }
-      return;
     }
 
     setLocalWishlist((prev) =>
@@ -404,8 +482,13 @@ export default function App() {
             allProducts={products}
             wishlistIds={wishlistSet}
             onSignIn={handleSignIn}
+            onEmailSignIn={handleEmailSignIn}
+            onEmailSignUp={handleEmailSignUp}
+            onPasswordReset={handlePasswordReset}
             onSignOut={handleSignOut}
-            onRefreshAccount={loadAccount}
+            onRefreshAccount={async () => {
+              await loadAccount();
+            }}
             onToggleWishlist={handleToggleWishlist}
             onNavigate={navigate}
             onQuickAdd={handleQuickAdd}
@@ -414,7 +497,9 @@ export default function App() {
           <AdminPage
             user={user}
             authLoading={authLoading}
-            onSignIn={handleSignIn}
+            onSignIn={() => {
+              void handleSignIn();
+            }}
             onRefreshStore={loadBootstrap}
             onNavigate={navigate}
           />

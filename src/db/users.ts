@@ -1,4 +1,4 @@
-import { count, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { db } from './index.ts';
 import { users } from './schema.ts';
 
@@ -30,13 +30,7 @@ export async function getOrCreateUser(uid: string, email: string, displayName?: 
       return user;
     }
 
-    // If no admin exists yet in the database, promote the first authenticated owner
-    const [adminCountRow] = await db
-      .select({ total: count() })
-      .from(users)
-      .where(eq(users.role, 'admin'));
-    const hasAdmin = Number(adminCountRow?.total ?? 0) > 0;
-    const assignedRole = matchesEnvAdmin || !hasAdmin ? 'admin' : 'customer';
+    const assignedRole = matchesEnvAdmin ? 'admin' : 'customer';
 
     const [created] = await db
       .insert(users)

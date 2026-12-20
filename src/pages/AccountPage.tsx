@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Heart, LogOut, MapPin, Package, Search, Shield, Trash2, User } from 'lucide-react';
+import { Eye, EyeOff, Heart, LogOut, MapPin, Package, Search, Shield, Trash2, User } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
 import { authFetch } from '../lib/firebase';
 import { formatDatePt, formatPrice, ORDER_STATUS_LABELS } from '../lib/format';
@@ -13,7 +13,10 @@ interface AccountPageProps {
   orders: OrderDTO[];
   allProducts: ProductDTO[];
   wishlistIds: Set<number>;
-  onSignIn: () => void;
+  onSignIn: () => Promise<string | null>;
+  onEmailSignIn: (email: string, password: string) => Promise<string | null>;
+  onEmailSignUp: (email: string, password: string, fullName: string) => Promise<string | null>;
+  onPasswordReset: (email: string) => Promise<{ ok: boolean; message: string }>;
   onSignOut: () => void;
   onRefreshAccount: () => Promise<void>;
   onToggleWishlist: (productId: number) => void;
@@ -32,6 +35,9 @@ export function AccountPage({
   allProducts,
   wishlistIds,
   onSignIn,
+  onEmailSignIn,
+  onEmailSignUp,
+  onPasswordReset,
   onSignOut,
   onRefreshAccount,
   onToggleWishlist,
@@ -43,6 +49,16 @@ export function AccountPage({
       ? initialTab
       : 'perfil',
   );
+
+  // Auth form state
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('signup');
+  const [authName, setAuthName] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [showAuthPassword, setShowAuthPassword] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [authNotice, setAuthNotice] = useState('');
 
   // Profile form state
   const [fullName, setFullName] = useState(user?.fullName || '');
@@ -58,6 +74,7 @@ export function AccountPage({
   const [addrPostal, setAddrPostal] = useState('');
   const [addrPhone, setAddrPhone] = useState('');
   const [addrDefault, setAddrDefault] = useState(false);
+  const [addressMsg, setAddressMsg] = useState('');
 
   // Public tracking state
   const [trackNum, setTrackNum] = useState('');
@@ -73,10 +90,79 @@ export function AccountPage({
   }, [user]);
 
   const wishlistProducts = allProducts.filter((p) => wishlistIds.has(p.id));
+  const isLocalOnlyAccount = Boolean(user && user.id === 0);
+
+  const handleAuthSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    setAuthNotice('');
+    if (!authEmail.trim()) {
+      setAuthError('Indique o teu email.');
+      return;
+    }
+    if (authMode === 'signup' && authName.trim().length < 2) {
+      setAuthError('Indique o teu nome completo.');
+      return;
+    }
+    if (authPassword.length < 6) {
+      setAuthError('A senha deve ter pelo menos 6 caracteres.');
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      const err =
+        authMode === 'signup'
+          ? await onEmailSignUp(authEmail, authPassword, authName)
+          : await onEmailSignIn(authEmail, authPassword);
+      if (err) {
+        setAuthError(err);
+      } else {
+        setAuthPassword('');
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setAuthError('');
+    setAuthNotice('');
+    setAuthBusy(true);
+    try {
+      const err = await onSignIn();
+      if (err) setAuthError(err);
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    setAuthError('');
+    setAuthNotice('');
+    if (!authEmail.trim()) {
+      setAuthError('Escreve primeiro o teu email para enviarmos o link de recuperação.');
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      const result = await onPasswordReset(authEmail);
+      if (result.ok) {
+        setAuthNotice(result.message);
+      } else {
+        setAuthError(result.message);
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
 
   const handleSaveProfile = async (e: FormEvent) => {
     e.preventDefault();
     setProfileMsg('');
+    if (isLocalOnlyAccount) {
+      setProfileMsg('A tua conta está ativa. A sincronização completa de dados ficará disponível assim que a base de dados estiver ligada no servidor.');
+      return;
+    }
     try {
       const res = await authFetch('/api/account/me', {
         method: 'PATCH',
@@ -92,6 +178,11 @@ export function AccountPage({
 
   const handleAddAddress = async (e: FormEvent) => {
     e.preventDefault();
+    setAddressMsg('');
+    if (isLocalOnlyAccount) {
+      setAddressMsg('Para guardar moradas no servidor, liga primeiro a base de dados. Podes continuar a finalizar encomendas normalmente.');
+      return;
+    }
     try {
       const res = await authFetch('/api/account/addresses', {
         method: 'POST',
@@ -106,18 +197,23 @@ export function AccountPage({
           isDefault: addrDefault,
         }),
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setAddressMsg(data.error || 'Não foi possível guardar a morada.');
+        return;
+      }
       setShowAddressForm(false);
       setAddrStreet('');
       setAddrCity('');
       setAddrPostal('');
       await onRefreshAccount();
     } catch {
-      // handled silently
+      setAddressMsg('Não foi possível guardar a morada.');
     }
   };
 
   const handleDeleteAddress = async (id: number) => {
+    if (isLocalOnlyAccount) return;
     await authFetch(`/api/account/addresses/${id}`, { method: 'DELETE' });
     await onRefreshAccount();
   };
@@ -172,11 +268,11 @@ export function AccountPage({
   }
 
   return (
-    <main className="mx-auto max-w-[1440px] px-6 py-12 lg:px-12">
+    <main className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 sm:py-12 lg:px-12">
       <div className="mb-10 flex flex-col gap-4 border-b border-[#C5A46D]/30 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[12px] tracking-[0.14em] text-[#987842]">Área da Cliente</p>
-          <h1 className="mt-1 font-serif-display text-4xl text-[#171515]">
+          <h1 className="mt-1 font-serif-display text-3xl sm:text-4xl text-[#171515]">
             {user ? `Olá, ${user.fullName || user.email.split('@')[0]}` : 'Bem-vinda à GM FASHION'}
           </h1>
         </div>
@@ -205,24 +301,161 @@ export function AccountPage({
       </div>
 
       {!user ? (
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-          <section className="border border-[#C5A46D]/35 bg-[#FAF8F5] p-8 sm:p-10 space-y-5">
-            <h2 className="font-serif-display text-3xl text-[#171515]">Entrar ou Criar Conta</h2>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
+          <section className="border border-[#C5A46D]/35 bg-[#FAF8F5] p-6 sm:p-10 space-y-5">
+            <div className="flex items-center justify-between gap-3 border-b border-[#E8D5D0] pb-4">
+              <h2 className="font-serif-display text-2xl sm:text-3xl text-[#171515]">
+                {authMode === 'signup' ? 'Criar Conta' : 'Iniciar Sessão'}
+              </h2>
+              <div className="flex border border-[#C5A46D]/40 bg-[#FBF2F0] p-0.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('signup');
+                    setAuthError('');
+                    setAuthNotice('');
+                  }}
+                  className={`px-3 py-1.5 transition-colors ${
+                    authMode === 'signup'
+                      ? 'bg-[#171515] font-medium text-[#FAF8F5]'
+                      : 'text-[#5E5250] hover:text-[#171515]'
+                  }`}
+                >
+                  Criar conta
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('login');
+                    setAuthError('');
+                    setAuthNotice('');
+                  }}
+                  className={`px-3 py-1.5 transition-colors ${
+                    authMode === 'login'
+                      ? 'bg-[#171515] font-medium text-[#FAF8F5]'
+                      : 'text-[#5E5250] hover:text-[#171515]'
+                  }`}
+                >
+                  Entrar
+                </button>
+              </div>
+            </div>
+
             <p className="text-sm leading-relaxed text-[#5E5250]">
               Acede ao teu histórico de compras, guarda moradas para um checkout mais rápido e cria a tua lista de desejos personalizada.
             </p>
+
+            <form onSubmit={handleAuthSubmit} className="space-y-3.5">
+              {authMode === 'signup' && (
+                <label className="block space-y-1">
+                  <span className="text-xs text-[#5E5250]">Nome completo</span>
+                  <input
+                    required
+                    type="text"
+                    value={authName}
+                    onChange={(e) => setAuthName(e.target.value)}
+                    placeholder="Ex: Maria Silva"
+                    className="w-full border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-sm focus:border-[#C5A46D] focus:outline-none"
+                  />
+                </label>
+              )}
+
+              <label className="block space-y-1">
+                <span className="text-xs text-[#5E5250]">Email</span>
+                <input
+                  required
+                  type="email"
+                  autoComplete="email"
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  placeholder="exemplo@email.com"
+                  className="w-full border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-sm focus:border-[#C5A46D] focus:outline-none"
+                />
+              </label>
+
+              <label className="block space-y-1">
+                <span className="text-xs text-[#5E5250]">Senha</span>
+                <div className="relative">
+                  <input
+                    required
+                    type={showAuthPassword ? 'text' : 'password'}
+                    autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    placeholder="Mínimo 6 caracteres"
+                    className="w-full border border-[#C5A46D]/45 bg-white px-4 py-2.5 pr-11 text-sm focus:border-[#C5A46D] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthPassword((v) => !v)}
+                    aria-label={showAuthPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5E5250] hover:text-[#171515]"
+                  >
+                    {showAuthPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </label>
+
+              {authError && (
+                <p className="border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs leading-relaxed text-red-700">
+                  {authError}
+                </p>
+              )}
+
+              {authNotice && (
+                <p className="border border-[#C5A46D]/40 bg-[#FBF2F0] px-3.5 py-2.5 text-xs leading-relaxed text-[#171515]">
+                  {authNotice}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={authBusy}
+                className="w-full bg-[#171515] px-8 py-3.5 text-xs font-medium tracking-[0.08em] text-[#FAF8F5] border border-[#C5A46D]/60 hover:bg-[#987842] disabled:opacity-60 transition-colors"
+              >
+                {authBusy
+                  ? 'A processar...'
+                  : authMode === 'signup'
+                    ? 'Criar conta gratuita'
+                    : 'Entrar na minha conta'}
+              </button>
+
+              {authMode === 'login' && (
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={authBusy}
+                  className="text-xs text-[#987842] underline underline-offset-4 hover:text-[#171515]"
+                >
+                  Esqueci-me da senha
+                </button>
+              )}
+            </form>
+
+            <div className="relative py-1">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-[#E8D5D0]" />
+              </div>
+              <div className="relative flex justify-center">
+                <span className="bg-[#FAF8F5] px-3 text-[11px] uppercase tracking-[0.12em] text-[#5E5250]">
+                  ou
+                </span>
+              </div>
+            </div>
+
             <button
               type="button"
-              onClick={onSignIn}
-              className="inline-flex items-center gap-3 bg-[#171515] px-8 py-3.5 text-xs font-medium tracking-[0.08em] text-[#FAF8F5] border border-[#C5A46D]/60 hover:bg-[#987842] transition-colors"
+              onClick={handleGoogleLogin}
+              disabled={authBusy}
+              className="w-full inline-flex items-center justify-center gap-3 border border-[#171515] bg-white px-8 py-3 text-xs font-medium tracking-[0.08em] text-[#171515] hover:bg-[#171515] hover:text-[#FAF8F5] disabled:opacity-60 transition-colors"
             >
               <User className="h-4 w-4" />
               <span>Continuar com Google</span>
             </button>
           </section>
 
-          <section className="border border-[#C5A46D]/35 bg-[#F6E6E2] p-8 sm:p-10 space-y-5">
-            <h2 className="font-serif-display text-3xl text-[#171515]">Acompanhar Encomenda</h2>
+          <section className="border border-[#C5A46D]/35 bg-[#F6E6E2] p-6 sm:p-10 space-y-5">
+            <h2 className="font-serif-display text-2xl sm:text-3xl text-[#171515]">Acompanhar Encomenda</h2>
             <p className="text-sm text-[#5E5250]">
               Mesmo sem iniciar sessão, podes consultar o estado da tua encomenda com o número e email utilizados.
             </p>
@@ -385,7 +618,7 @@ export function AccountPage({
                     Ainda não adicionaste peças aos favoritos.
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
                     {wishlistProducts.map((product) => (
                       <ProductCard
                         key={product.id}
@@ -429,6 +662,9 @@ export function AccountPage({
                       <input type="checkbox" checked={addrDefault} onChange={(e) => setAddrDefault(e.target.checked)} className="accent-[#C5A46D]" />
                       <span>Definir como principal</span>
                     </label>
+                    {addressMsg && (
+                      <p className="sm:col-span-2 text-xs text-[#987842]">{addressMsg}</p>
+                    )}
                     <button type="submit" className="sm:col-span-2 bg-[#171515] py-2.5 text-xs font-medium text-[#FAF8F5]">
                       Guardar morada
                     </button>
