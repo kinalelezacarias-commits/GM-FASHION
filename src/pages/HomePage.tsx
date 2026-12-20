@@ -42,25 +42,25 @@ export function HomePage({
     <main className="w-full">
       {/* 1. Split Editorial Hero — showcases the user's real portrait photos without cropping */}
       <section className="w-full bg-gradient-to-br from-[#FBF2F0] via-[#F6E6E2] to-[#F2EAE2] border-b border-[#C5A46D]/25">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-8 px-4 py-10 sm:gap-10 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:px-16 lg:py-16">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-7 px-4 py-8 sm:gap-10 sm:px-8 sm:py-12 lg:grid-cols-12 lg:gap-12 lg:px-16 lg:py-16">
           <div className="lg:col-span-6 animate-fade-up">
-            <p className="text-[11px] sm:text-[12px] font-medium tracking-[0.18em] text-[#987842]">
+            <p className="text-[11px] sm:text-[12px] font-medium tracking-[0.16em] text-[#987842]">
               GM FASHION · {heroCampaign?.badgeText || 'Nova Coleção'}
             </p>
             <h1
-              className="mt-3 sm:mt-4 font-serif-display font-medium leading-[1.06] tracking-[0.02em] text-[#171515]"
-              style={{ fontSize: 'clamp(2.15rem, 5.2vw, 4.5rem)', textWrap: 'balance' }}
+              className="mt-2.5 sm:mt-4 font-serif-display font-medium leading-[1.06] tracking-[0.02em] text-[#171515]"
+              style={{ fontSize: 'clamp(2.05rem, 5.2vw, 4.5rem)', textWrap: 'balance' }}
             >
               A ELEGÂNCIA COMEÇA EM TI.
             </h1>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#5E5250]">
+            <p className="mt-3.5 sm:mt-5 max-w-md text-[14px] sm:text-[15px] leading-relaxed text-[#5E5250]">
               A tua elegância, a tua essência. Vestidos florais, conjuntos elegantes, tops essenciais e saias em cetim disponíveis em Angola.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={() => onNavigate('/colecao')}
-                className="inline-flex items-center gap-2.5 bg-[#171515] px-8 py-3.5 text-xs font-medium tracking-[0.12em] text-[#FAF8F5] border border-[#C5A46D]/60 hover:bg-[#987842] hover:border-[#987842] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2.5 bg-[#171515] px-7 py-3.5 text-xs font-medium tracking-[0.12em] text-[#FAF8F5] border border-[#C5A46D]/60 hover:bg-[#987842] hover:border-[#987842] transition-colors whitespace-nowrap shrink-0"
               >
                 <span>Descobrir coleção</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -68,7 +68,7 @@ export function HomePage({
               <button
                 type="button"
                 onClick={() => onNavigate('/colecao/novidades')}
-                className="px-4 py-3.5 text-xs font-medium tracking-[0.08em] text-[#171515] border-b border-[#C5A46D] hover:text-[#987842] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center px-4 py-2.5 text-xs font-medium tracking-[0.08em] text-[#171515] border border-[#C5A46D]/45 sm:border-0 sm:border-b sm:border-[#C5A46D] hover:text-[#987842] transition-colors whitespace-nowrap shrink-0"
               >
                 Explorar novidades
               </button>
@@ -81,6 +81,7 @@ export function HomePage({
                 src={heroCampaign?.imageUrl || HERO_FALLBACK}
                 alt="Destaque GM FASHION"
                 loading="eager"
+                fetchPriority="high"
                 className="h-full w-full object-cover object-center"
               />
             </div>
@@ -107,11 +108,11 @@ export function HomePage({
       </section>
 
       {/* 2. Coleções em Destaque */}
-      <section className="mx-auto max-w-[1440px] px-6 py-16 lg:px-12 lg:py-20">
-        <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 sm:py-14 lg:px-12 lg:py-20">
+        <div className="mb-6 sm:mb-10 flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[12px] tracking-[0.14em] text-[#987842]">Universo GM</p>
-            <h2 className="mt-1 font-serif-display text-3xl sm:text-4xl text-[#171515]">
+            <p className="text-[11px] sm:text-[12px] tracking-[0.14em] text-[#987842]">Universo GM</p>
+            <h2 className="mt-1 font-serif-display text-2xl sm:text-4xl text-[#171515]">
               Coleções em destaque
             </h2>
           </div>
@@ -125,7 +126,7 @@ export function HomePage({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 lg:gap-6">
           {featuredCategories.map((cat) => (
             <button
               key={cat.id}
@@ -139,8 +140,8 @@ export function HomePage({
                   alt={cat.name}
                   className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#171515]/60 via-transparent to-transparent" />
-                <span className="absolute bottom-4 left-4 right-4 font-serif-display text-2xl text-[#FAF8F5]">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#171515]/65 via-transparent to-transparent" />
+                <span className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 font-serif-display text-lg sm:text-2xl leading-tight text-[#FAF8F5]">
                   {cat.name}
                 </span>
               </div>
@@ -150,11 +151,11 @@ export function HomePage({
       </section>
 
       {/* 3. Novidades / Catálogo Real */}
-      <section className="mx-auto max-w-[1440px] px-6 py-10 lg:px-12 lg:py-14">
-        <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <section className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 sm:py-10 lg:px-12 lg:py-14">
+        <div className="mb-6 sm:mb-10 flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[12px] tracking-[0.14em] text-[#987842]">Chegadas recentes</p>
-            <h2 className="mt-1 font-serif-display text-3xl sm:text-4xl text-[#171515]">
+            <p className="text-[11px] sm:text-[12px] tracking-[0.14em] text-[#987842]">Chegadas recentes</p>
+            <h2 className="mt-1 font-serif-display text-2xl sm:text-4xl text-[#171515]">
               Novidades &amp; Mais Vendidos
             </h2>
           </div>
@@ -168,7 +169,7 @@ export function HomePage({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5 lg:gap-6">
           {newArrivals.map((product) => (
             <ProductCard
               key={product.id}
@@ -184,10 +185,10 @@ export function HomePage({
 
       {/* 4. Seleção de Looks (Editorial Split) */}
       {activeLook && (
-        <section className="my-12 bg-[#F6E6E2] border-y border-[#C5A46D]/25">
-          <div className="mx-auto max-w-[1440px] px-6 py-16 lg:px-12 lg:py-20">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch">
-              <div className="lg:col-span-6 relative aspect-[4/5] lg:aspect-auto lg:min-h-[520px] overflow-hidden bg-[#E8D5D0] border border-[#C5A46D]/25">
+        <section className="my-10 sm:my-12 bg-[#F6E6E2] border-y border-[#C5A46D]/25">
+          <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 sm:py-16 lg:px-12 lg:py-20">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10">
+              <div className="lg:col-span-6 relative aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:min-h-[520px] overflow-hidden bg-[#E8D5D0] border border-[#C5A46D]/25">
                 <SafeImage
                   src={activeLook.images[0]}
                   alt={activeLook.name}
@@ -195,23 +196,23 @@ export function HomePage({
                 />
               </div>
 
-              <div className="lg:col-span-6 flex flex-col justify-between gap-8 lg:pl-8">
+              <div className="lg:col-span-6 flex flex-col justify-between gap-6 sm:gap-8 lg:pl-8">
                 <div>
-                  <p className="text-[12px] tracking-[0.14em] text-[#987842]">Curadoria GM</p>
-                  <h2 className="mt-2 font-serif-display text-3xl sm:text-5xl leading-[1.08] text-[#171515]">
+                  <p className="text-[11px] sm:text-[12px] tracking-[0.14em] text-[#987842]">Curadoria GM</p>
+                  <h2 className="mt-1.5 font-serif-display text-3xl sm:text-5xl leading-[1.08] text-[#171515]">
                     Seleção de looks
                   </h2>
-                  <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[#5E5250]">
+                  <p className="mt-3 sm:mt-4 max-w-md text-[14px] sm:text-[15px] leading-relaxed text-[#5E5250]">
                     Combinações femininas prontas para encomendar em Angola — com entrega em Luanda e províncias.
                   </p>
 
-                  <div className="mt-6 flex flex-wrap gap-2">
+                  <div className="mt-5 flex gap-2 overflow-x-auto no-scrollbar pb-1">
                     {lookProducts.map((lp, idx) => (
                       <button
                         key={lp.id}
                         type="button"
                         onClick={() => setSelectedLookIdx(idx)}
-                        className={`px-4 py-2 text-xs font-medium transition-colors border ${
+                        className={`min-h-[40px] whitespace-nowrap shrink-0 px-4 py-2 text-xs font-medium transition-colors border ${
                           selectedLookIdx === idx
                             ? 'bg-[#171515] text-[#FAF8F5] border-[#171515]'
                             : 'bg-transparent text-[#171515] border-[#C5A46D]/45 hover:border-[#171515]'
@@ -223,13 +224,13 @@ export function HomePage({
                   </div>
                 </div>
 
-                <div className="space-y-4 border-t border-[#C5A46D]/30 pt-6">
+                <div className="space-y-3.5 border-t border-[#C5A46D]/30 pt-5">
                   {[activeLook, ...companionPieces].map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-4 border-b border-[#C5A46D]/20 pb-4 last:border-b-0 last:pb-0"
+                      className="flex items-center justify-between gap-3 border-b border-[#C5A46D]/20 pb-3.5 last:border-b-0 last:pb-0"
                     >
-                      <div className="flex items-center gap-4 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div className="h-16 w-14 shrink-0 overflow-hidden bg-[#FAF8F5]">
                           <SafeImage
                             src={item.images[0]}
@@ -241,7 +242,7 @@ export function HomePage({
                           <button
                             type="button"
                             onClick={() => onNavigate(`/produto/${item.slug}`)}
-                            className="truncate block font-serif-display text-lg text-[#171515] hover:text-[#987842] transition-colors text-left"
+                            className="line-clamp-1 block font-serif-display text-base sm:text-lg text-[#171515] hover:text-[#987842] transition-colors text-left"
                           >
                             {item.name}
                           </button>
@@ -253,7 +254,7 @@ export function HomePage({
                       <button
                         type="button"
                         onClick={() => onQuickAdd(item)}
-                        className="whitespace-nowrap shrink-0 border border-[#171515] px-4 py-2 text-[11px] font-medium tracking-[0.06em] text-[#171515] hover:bg-[#171515] hover:text-[#FAF8F5] transition-colors"
+                        className="min-h-[38px] whitespace-nowrap shrink-0 border border-[#171515] px-3.5 sm:px-4 py-2 text-[11px] font-medium tracking-[0.04em] text-[#171515] hover:bg-[#171515] hover:text-[#FAF8F5] transition-colors"
                       >
                         Adicionar
                       </button>
@@ -267,20 +268,20 @@ export function HomePage({
       )}
 
       {/* 5. Campanha Especial */}
-      <section className="mx-auto max-w-[1440px] px-6 pt-4 lg:px-12">
+      <section className="mx-auto max-w-[1440px] px-4 pt-2 sm:px-6 sm:pt-4 lg:px-12">
         <div className="grid grid-cols-1 overflow-hidden border border-[#C5A46D]/35 bg-[#FAF8F5] lg:grid-cols-12">
-          <div className="lg:col-span-7 flex flex-col justify-center p-8 sm:p-14 lg:p-16">
-            <p className="text-[12px] tracking-[0.14em] text-[#987842]">
+          <div className="lg:col-span-7 flex flex-col justify-center p-6 sm:p-12 lg:p-16">
+            <p className="text-[11px] sm:text-[12px] tracking-[0.14em] text-[#987842]">
               {secondaryCampaign?.badgeText || 'Destaque da Boutique'}
             </p>
-            <h2 className="mt-3 font-serif-display text-3xl sm:text-5xl leading-[1.08] text-[#171515]">
+            <h2 className="mt-2.5 font-serif-display text-3xl sm:text-5xl leading-[1.08] text-[#171515]">
               {secondaryCampaign?.title || 'Saias em Cetim & Conjuntos Chic'}
             </h2>
-            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-[#5E5250]">
+            <p className="mt-3.5 max-w-lg text-[14px] sm:text-[15px] leading-relaxed text-[#5E5250]">
               {secondaryCampaign?.subtitle ||
                 'Peças versáteis com caimento impecável e cores vibrantes para realçar a tua presença em qualquer ocasião.'}
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={() =>
@@ -290,14 +291,14 @@ export function HomePage({
                       : '/colecao/saias',
                   )
                 }
-                className="inline-flex items-center gap-2.5 gold-metallic-bg px-7 py-3.5 text-xs font-semibold tracking-[0.08em] text-[#171515] hover:opacity-90 transition-opacity"
+                className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2.5 gold-metallic-bg px-7 py-3.5 text-xs font-semibold tracking-[0.08em] text-[#171515] hover:opacity-90 transition-opacity"
               >
                 <span>{secondaryCampaign?.ctaLabel || 'Ver saias em cetim'}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
-          <div className="lg:col-span-5 relative aspect-[4/3] lg:aspect-auto lg:min-h-[380px] bg-[#E8D5D0]">
+          <div className="lg:col-span-5 relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-auto lg:min-h-[380px] bg-[#E8D5D0]">
             <SafeImage
               src={secondaryCampaign?.imageUrl || SECONDARY_FALLBACK}
               alt={secondaryCampaign?.title || 'Saias em cetim GM FASHION'}

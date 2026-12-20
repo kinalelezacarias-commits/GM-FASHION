@@ -58,9 +58,9 @@ export function ProductCard({
           />
         </button>
 
-        {/* Quick-add hover bar */}
+        {/* Quick-add hover bar (desktop) */}
         {product.stock > 0 && (
-          <div className="absolute inset-x-0 bottom-0 translate-y-full bg-[#171515]/88 backdrop-blur-sm transition-transform duration-200 ease-out group-hover:translate-y-0">
+          <div className="hidden lg:block absolute inset-x-0 bottom-0 translate-y-full bg-[#171515]/88 backdrop-blur-sm transition-transform duration-200 ease-out group-hover:translate-y-0">
             <button
               type="button"
               onClick={() => onQuickAdd(product)}
@@ -73,7 +73,7 @@ export function ProductCard({
       </div>
 
       {/* Unboxed clean metadata */}
-      <div className="mt-2.5 sm:mt-3.5 flex flex-1 flex-col justify-between gap-1">
+      <div className="mt-2.5 sm:mt-3.5 flex flex-1 flex-col justify-between gap-1.5">
         <div>
           <p className="text-[11px] sm:text-[12px] text-[#5E5250] truncate">
             {product.categoryName || product.collectionTag || 'GM Fashion'}
@@ -81,33 +81,45 @@ export function ProductCard({
           <button
             type="button"
             onClick={() => onOpenProduct(product.slug)}
-            className="mt-0.5 block text-left font-serif-display text-[15px] sm:text-[19px] font-medium leading-snug text-[#171515] hover:text-[#987842] transition-colors line-clamp-2"
+            className="mt-0.5 block text-left font-serif-display text-[15px] sm:text-[18px] lg:text-[19px] font-medium leading-snug text-[#171515] hover:text-[#987842] transition-colors line-clamp-2"
           >
             {product.name}
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-0.5">
-          <div className="flex flex-wrap items-baseline gap-x-1.5 tabular-nums text-[12px] sm:text-[14px]">
-            <span className={hasPromo ? 'font-semibold text-[#987842]' : 'font-medium text-[#171515]'}>
-              {formatPrice(displayPrice)}
-            </span>
-            {hasPromo && (
-              <span className="text-[11px] sm:text-[12px] text-[#5E5250] line-through">
-                {formatPrice(product.priceCents)}
+        <div className="space-y-2 pt-0.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <div className="flex flex-wrap items-baseline gap-x-1.5 tabular-nums text-[12px] sm:text-[14px]">
+              <span className={hasPromo ? 'font-semibold text-[#987842]' : 'font-medium text-[#171515]'}>
+                {formatPrice(displayPrice)}
               </span>
-            )}
+              {hasPromo && (
+                <span className="text-[10px] sm:text-[12px] text-[#5E5250] line-through">
+                  {formatPrice(product.priceCents)}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1" aria-label="Cores disponíveis">
+              {product.colors.slice(0, 3).map((c) => (
+                <span
+                  key={c.name}
+                  title={c.name}
+                  style={{ backgroundColor: c.hex }}
+                  className="h-2.5 w-2.5 rounded-full border border-[#171515]/15"
+                />
+              ))}
+            </div>
           </div>
-          <div className="flex items-center gap-1" aria-label="Cores disponíveis">
-            {product.colors.slice(0, 3).map((c) => (
-              <span
-                key={c.name}
-                title={c.name}
-                style={{ backgroundColor: c.hex }}
-                className="h-2.5 w-2.5 rounded-full border border-[#171515]/15"
-              />
-            ))}
-          </div>
+
+          {product.stock > 0 && (
+            <button
+              type="button"
+              onClick={() => onQuickAdd(product)}
+              className="lg:hidden w-full min-h-[38px] border border-[#171515]/80 bg-[#FAF8F5] px-2 py-1.5 text-[11px] font-medium tracking-[0.04em] text-[#171515] active:bg-[#171515] active:text-[#FAF8F5] transition-colors"
+            >
+              Adicionar ao saco
+            </button>
+          )}
         </div>
       </div>
     </article>

@@ -44,16 +44,17 @@ export function Header({
   return (
     <header className="sticky top-0 z-40 w-full">
       {bannerVisible && (
-        <div className="flex h-8 w-full items-center justify-center bg-[#171515] px-8 text-[11px] tracking-[0.06em] text-[#FAF8F5] relative">
+        <div className="flex min-h-8 w-full items-center justify-center bg-[#171515] px-8 py-1 text-center text-[10px] sm:text-[11px] leading-tight tracking-[0.04em] sm:tracking-[0.06em] text-[#FAF8F5] relative">
           <p className="truncate">
-            Entregas em Luanda e Angola · Gratuito acima de 80 000 Kz · Código{' '}
+            <span className="sm:hidden">Entregas Angola · Grátis +80 000 Kz · </span>
+            <span className="hidden sm:inline">Entregas em Luanda e Angola · Gratuito acima de 80 000 Kz · Código </span>
             <span className="font-semibold text-[#E0C387]">GM10</span> (−10%)
           </p>
           <button
             type="button"
             onClick={() => setBannerVisible(false)}
             aria-label="Fechar aviso"
-            className="absolute right-3 flex h-6 w-6 items-center justify-center text-[#FAF8F5]/75 hover:text-[#E0C387] transition-colors"
+            className="absolute right-1.5 sm:right-3 flex h-7 w-7 items-center justify-center text-[#FAF8F5]/75 hover:text-[#E0C387] transition-colors"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -61,14 +62,14 @@ export function Header({
       )}
 
       <div className="border-b border-[#C5A46D]/30 bg-[#FBF2F0]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8 lg:px-12">
+        <div className="mx-auto flex h-[60px] sm:h-[68px] max-w-[1440px] items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-12">
           {/* Mobile menu button + Zone 1: Brand Wordmark */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Abrir menu"
-              className="flex h-10 w-10 items-center justify-center text-[#171515] lg:hidden"
+              className="flex h-11 w-11 -ml-1 items-center justify-center text-[#171515] lg:hidden"
             >
               <Menu className="h-5 w-5 stroke-[1.5]" />
             </button>
@@ -78,7 +79,12 @@ export function Header({
               aria-label="GM FASHION Página Inicial"
               className="focus-visible:outline-2 focus-visible:outline-[#C5A46D] focus-visible:outline-offset-4"
             >
-              <BrandLogo size="md" />
+              <span className="sm:hidden">
+                <BrandLogo size="sm" />
+              </span>
+              <span className="hidden sm:inline-flex">
+                <BrandLogo size="md" />
+              </span>
             </button>
           </div>
 
@@ -177,11 +183,12 @@ export function Header({
               <Search className="h-4 w-4 text-[#987842] shrink-0" />
               <input
                 type="search"
+                inputMode="search"
                 autoFocus
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Procurar vestidos, blazers, seda, bolsas..."
-                className="w-full bg-transparent text-sm text-[#171515] placeholder:text-[#5E5250]/70 focus:outline-none"
+                placeholder="Procurar vestidos, conjuntos, tops..."
+                className="w-full bg-transparent text-base sm:text-sm text-[#171515] placeholder:text-[#5E5250]/70 focus:outline-none"
               />
               <button
                 type="submit"
@@ -222,22 +229,22 @@ export function Header({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-6">
-              <div className="mb-6 space-y-2 border-b border-[#C5A46D]/25 pb-5">
-                <button type="button" onClick={() => navClick('/')} className="block w-full py-2 text-left text-sm font-medium text-[#171515]">Início</button>
-                <button type="button" onClick={() => navClick('/colecao')} className="block w-full py-2 text-left text-sm font-medium text-[#171515]">Toda a Coleção</button>
-                <button type="button" onClick={() => navClick('/colecao/novidades')} className="block w-full py-2 text-left text-sm font-medium text-[#171515]">Novidades</button>
-                <button type="button" onClick={() => navClick('/colecao/promocoes')} className="block w-full py-2 text-left text-sm font-medium text-[#987842]">Campanhas &amp; Promoções</button>
+            <div className="flex-1 overflow-y-auto px-5 py-5">
+              <div className="mb-6 space-y-1 border-b border-[#C5A46D]/25 pb-4">
+                <button type="button" onClick={() => navClick('/')} className="flex w-full min-h-[44px] items-center text-left text-sm font-medium text-[#171515]">Início</button>
+                <button type="button" onClick={() => navClick('/colecao')} className="flex w-full min-h-[44px] items-center text-left text-sm font-medium text-[#171515]">Toda a Coleção</button>
+                <button type="button" onClick={() => navClick('/colecao/novidades')} className="flex w-full min-h-[44px] items-center text-left text-sm font-medium text-[#171515]">Novidades</button>
+                <button type="button" onClick={() => navClick('/colecao/promocoes')} className="flex w-full min-h-[44px] items-center text-left text-sm font-medium text-[#987842]">Campanhas &amp; Promoções</button>
               </div>
 
-              <p className="mb-3 text-xs font-medium text-[#5E5250]">Categorias Femininas</p>
-              <div className="grid grid-cols-1 gap-1">
+              <p className="mb-2 text-xs font-medium text-[#5E5250]">Categorias Femininas</p>
+              <div className="grid grid-cols-1 gap-0.5">
                 {categories.map((cat) => (
                   <button
                     key={cat.id}
                     type="button"
                     onClick={() => navClick(`/colecao/${cat.slug}`)}
-                    className="flex items-center justify-between py-2 text-left text-sm text-[#171515] hover:text-[#987842] transition-colors"
+                    className="flex min-h-[42px] items-center justify-between text-left text-sm text-[#171515] hover:text-[#987842] transition-colors"
                   >
                     <span>{cat.name}</span>
                     {typeof cat.productCount === 'number' && (

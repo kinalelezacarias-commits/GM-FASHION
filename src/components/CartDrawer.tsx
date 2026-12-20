@@ -123,11 +123,11 @@ export function CartDrawer({
                           type="button"
                           onClick={() => onUpdateQty(item.key, -1)}
                           aria-label="Diminuir quantidade"
-                          className="flex h-7 w-7 items-center justify-center text-[#171515] hover:bg-[#FBF2F0]"
+                          className="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center text-[#171515] hover:bg-[#FBF2F0]"
                         >
-                          <Minus className="h-3 w-3" />
+                          <Minus className="h-3.5 w-3.5" />
                         </button>
-                        <span className="w-7 text-center text-xs tabular-nums">
+                        <span className="w-8 text-center text-xs tabular-nums">
                           {item.quantity}
                         </span>
                         <button
@@ -135,9 +135,9 @@ export function CartDrawer({
                           onClick={() => onUpdateQty(item.key, 1)}
                           disabled={item.quantity >= item.maxStock}
                           aria-label="Aumentar quantidade"
-                          className="flex h-7 w-7 items-center justify-center text-[#171515] hover:bg-[#FBF2F0] disabled:opacity-40"
+                          className="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center text-[#171515] hover:bg-[#FBF2F0] disabled:opacity-40"
                         >
-                          <Plus className="h-3 w-3" />
+                          <Plus className="h-3.5 w-3.5" />
                         </button>
                       </div>
                       <span className="text-sm font-medium text-[#171515] tabular-nums">
@@ -152,7 +152,7 @@ export function CartDrawer({
         </div>
 
         {items.length > 0 && (
-          <div className="border-t border-[#C5A46D]/30 bg-[#FBF2F0] px-6 py-5 space-y-4">
+          <div className="border-t border-[#C5A46D]/30 bg-[#FBF2F0] px-5 sm:px-6 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3.5">
             <div className="flex items-center justify-between text-sm">
               <span className="text-[#5E5250]">Subtotal</span>
               <span className="font-semibold text-[#171515] tabular-nums">
@@ -165,7 +165,7 @@ export function CartDrawer({
             <button
               type="button"
               onClick={onCheckout}
-              className="w-full bg-[#171515] py-3.5 text-xs font-medium tracking-[0.1em] text-[#FAF8F5] hover:bg-[#987842] transition-colors"
+              className="w-full min-h-[48px] bg-[#171515] py-3.5 text-xs font-medium tracking-[0.1em] text-[#FAF8F5] hover:bg-[#987842] transition-colors"
             >
               Finalizar encomenda
             </button>

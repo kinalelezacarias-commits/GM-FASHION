@@ -122,10 +122,11 @@ export function CatalogPage({
         <h3 className="font-serif-display text-lg text-[#171515] mb-3">Pesquisar</h3>
         <input
           type="search"
+          inputMode="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Nome ou tecido..."
-          className="w-full border border-[#C5A46D]/40 bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#171515] placeholder:text-[#5E5250]/65 focus:border-[#C5A46D] focus:outline-none"
+          className="w-full min-h-[44px] border border-[#C5A46D]/40 bg-[#FAF8F5] px-3.5 py-2.5 text-base sm:text-sm text-[#171515] placeholder:text-[#5E5250]/65 focus:border-[#C5A46D] focus:outline-none"
         />
       </div>
 
@@ -297,11 +298,11 @@ export function CatalogPage({
   );
 
   return (
-    <main className="mx-auto max-w-[1440px] px-6 py-12 lg:px-12">
-      <div className="mb-10 border-b border-[#C5A46D]/30 pb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 sm:py-12 lg:px-12">
+      <div className="mb-6 sm:mb-8 border-b border-[#C5A46D]/30 pb-5 sm:pb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[12px] tracking-[0.14em] text-[#987842]">Boutique GM FASHION</p>
-          <h1 className="mt-1 font-serif-display text-4xl sm:text-5xl text-[#171515]">
+          <p className="text-[11px] sm:text-[12px] tracking-[0.14em] text-[#987842]">Boutique GM FASHION</p>
+          <h1 className="mt-1 font-serif-display text-3xl sm:text-5xl text-[#171515]">
             {heading}
           </h1>
           {activeCategoryObj?.description && (
@@ -309,11 +310,11 @@ export function CatalogPage({
           )}
         </div>
 
-        <div className="flex items-center gap-3 self-start sm:self-auto">
+        <div className="flex w-full sm:w-auto items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => setMobileFiltersOpen(true)}
-            className="inline-flex items-center gap-2 border border-[#171515] px-4 py-2 text-xs font-medium text-[#171515] lg:hidden"
+            className="inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center gap-2 border border-[#171515] bg-[#FAF8F5] px-4 py-2 text-xs font-medium text-[#171515] lg:hidden"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>Filtros</span>
@@ -323,24 +324,67 @@ export function CatalogPage({
             aria-label="Ordenar peças"
             value={sort}
             onChange={(e) => setSort(e.target.value as typeof sort)}
-            className="border border-[#C5A46D]/50 bg-[#FAF8F5] px-4 py-2 text-xs text-[#171515] focus:border-[#C5A46D] focus:outline-none"
+            className="min-h-[44px] flex-1 sm:flex-none border border-[#C5A46D]/50 bg-[#FAF8F5] px-3 sm:px-4 py-2 text-xs text-[#171515] focus:border-[#C5A46D] focus:outline-none"
           >
             <option value="featured">Destaques</option>
             <option value="newest">Novidades</option>
             <option value="bestseller">Mais vendidos</option>
-            <option value="price_asc">Preço: menor para maior</option>
-            <option value="price_desc">Preço: maior para menor</option>
+            <option value="price_asc">Menor preço</option>
+            <option value="price_desc">Maior preço</option>
           </select>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+      {/* Horizontal quick category strip for mobile & tablet */}
+      <div className="mb-5 flex gap-2 overflow-x-auto no-scrollbar pb-1 lg:hidden">
+        <button
+          type="button"
+          onClick={() => onNavigate('/colecao')}
+          className={`min-h-[36px] whitespace-nowrap shrink-0 border px-3.5 text-xs transition-colors ${
+            !activeCategorySlug || activeCategorySlug === 'todos'
+              ? 'border-[#171515] bg-[#171515] text-[#FAF8F5]'
+              : 'border-[#C5A46D]/45 bg-[#FAF8F5] text-[#171515]'
+          }`}
+        >
+          Todas
+        </button>
+        {['novidades', 'promocoes'].map((special) => (
+          <button
+            key={special}
+            type="button"
+            onClick={() => onNavigate(`/colecao/${special}`)}
+            className={`min-h-[36px] whitespace-nowrap shrink-0 border px-3.5 text-xs transition-colors ${
+              activeCategorySlug === special
+                ? 'border-[#171515] bg-[#171515] text-[#FAF8F5]'
+                : 'border-[#C5A46D]/45 bg-[#FAF8F5] text-[#171515]'
+            }`}
+          >
+            {special === 'novidades' ? 'Novidades' : 'Promoções'}
+          </button>
+        ))}
+        {categories.slice(0, 10).map((cat) => (
+          <button
+            key={cat.id}
+            type="button"
+            onClick={() => onNavigate(`/colecao/${cat.slug}`)}
+            className={`min-h-[36px] whitespace-nowrap shrink-0 border px-3.5 text-xs transition-colors ${
+              activeCategorySlug === cat.slug
+                ? 'border-[#171515] bg-[#171515] text-[#FAF8F5]'
+                : 'border-[#C5A46D]/45 bg-[#FAF8F5] text-[#171515]'
+            }`}
+          >
+            {cat.name}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
         <aside className="hidden lg:block lg:col-span-3 pr-4 border-r border-[#E8D5D0]">
           {FiltersPanel}
         </aside>
 
         <section className="lg:col-span-9">
-          <p className="mb-6 text-xs text-[#5E5250] tabular-nums">
+          <p className="mb-5 text-xs text-[#5E5250] tabular-nums">
             {filtered.length} {filtered.length === 1 ? 'peça encontrada' : 'peças encontradas'}
           </p>
 
@@ -355,13 +399,13 @@ export function CatalogPage({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-6 bg-[#171515] px-6 py-2.5 text-xs font-medium text-[#FAF8F5]"
+                className="mt-6 min-h-[44px] bg-[#171515] px-6 py-2.5 text-xs font-medium text-[#FAF8F5]"
               >
                 Ver toda a coleção
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-3 lg:gap-8">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4 lg:gap-7">
               {filtered.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -379,23 +423,33 @@ export function CatalogPage({
 
       {/* Mobile Filters Drawer */}
       {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="absolute inset-0 bg-[#171515]/40"
+            className="absolute inset-0 bg-[#171515]/45 backdrop-blur-[2px]"
             onClick={() => setMobileFiltersOpen(false)}
           />
-          <aside className="relative h-full w-[86%] max-w-sm overflow-y-auto bg-[#FBF2F0] p-6 shadow-2xl">
-            <div className="mb-6 flex items-center justify-between border-b border-[#C5A46D]/30 pb-4">
+          <aside className="relative flex h-full w-[88vw] max-w-sm flex-col bg-[#FBF2F0] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#C5A46D]/30 px-5 py-4">
               <h2 className="font-serif-display text-2xl text-[#171515]">Filtros</h2>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
                 aria-label="Fechar filtros"
+                className="flex h-10 w-10 items-center justify-center text-[#171515]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            {FiltersPanel}
+            <div className="flex-1 overflow-y-auto px-5 py-5">{FiltersPanel}</div>
+            <div className="border-t border-[#C5A46D]/30 bg-[#FAF8F5] px-5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(false)}
+                className="w-full min-h-[46px] bg-[#171515] text-xs font-medium tracking-[0.08em] text-[#FAF8F5]"
+              >
+                Ver {filtered.length} {filtered.length === 1 ? 'peça' : 'peças'}
+              </button>
+            </div>
           </aside>
         </div>
       )}

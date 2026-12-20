@@ -444,11 +444,11 @@ export function AdminPage({
 
   if (!isAuthenticatedAdmin) {
     return (
-      <main className="mx-auto max-w-md px-6 py-20 space-y-6">
+      <main className="mx-auto max-w-md px-4 py-12 sm:px-6 sm:py-20 space-y-6">
         <div className="text-center space-y-2">
           <Lock className="mx-auto h-7 w-7 text-[#C5A46D] stroke-[1.5]" />
           <p className="text-xs tracking-[0.14em] text-[#987842]">GM FASHION · Back-office Angola</p>
-          <h1 className="font-serif-display text-4xl text-[#171515]">
+          <h1 className="font-serif-display text-3xl sm:text-4xl text-[#171515]">
             {authConfigured === false ? 'Ativar Acesso Admin' : 'Painel Administrativo'}
           </h1>
           <p className="text-sm text-[#5E5250]">
@@ -460,7 +460,7 @@ export function AdminPage({
 
         <form
           onSubmit={handlePhoneAdminSubmit}
-          className="border border-[#C5A46D]/40 bg-[#FAF8F5] p-6 sm:p-8 space-y-4"
+          className="border border-[#C5A46D]/40 bg-[#FAF8F5] p-5 sm:p-8 space-y-4"
         >
           {authSource === 'unconfigured' && (
             <div className="border border-[#C5A46D]/50 bg-[#FBF2F0] px-4 py-3 text-xs leading-relaxed text-[#5E5250]">
@@ -475,10 +475,12 @@ export function AdminPage({
             <input
               required
               type="tel"
+              inputMode="tel"
+              autoComplete="tel"
               value={loginPhone}
               onChange={(e) => setLoginPhone(e.target.value)}
               placeholder="938 618 968"
-              className="w-full border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-sm focus:border-[#C5A46D] focus:outline-none"
+              className="w-full min-h-[46px] border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-base sm:text-sm focus:border-[#C5A46D] focus:outline-none"
             />
           </label>
           <label className="block space-y-1.5">
@@ -486,10 +488,11 @@ export function AdminPage({
             <input
               required
               type="password"
+              autoComplete="current-password"
               value={loginPassword}
               onChange={(e) => setLoginPassword(e.target.value)}
               placeholder="Introduza a senha"
-              className="w-full border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-sm focus:border-[#C5A46D] focus:outline-none"
+              className="w-full min-h-[46px] border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-base sm:text-sm focus:border-[#C5A46D] focus:outline-none"
             />
           </label>
 
@@ -498,7 +501,7 @@ export function AdminPage({
           <button
             type="submit"
             disabled={loginBusy}
-            className="w-full bg-[#171515] py-3 text-xs font-medium tracking-[0.08em] text-[#FAF8F5] border border-[#C5A46D]/60 hover:bg-[#987842] transition-colors disabled:opacity-60"
+            className="w-full min-h-[46px] bg-[#171515] py-3 text-xs font-medium tracking-[0.08em] text-[#FAF8F5] border border-[#C5A46D]/60 hover:bg-[#987842] transition-colors disabled:opacity-60"
           >
             {loginBusy
               ? 'A validar...'
@@ -512,7 +515,7 @@ export function AdminPage({
           <button
             type="button"
             onClick={onSignIn}
-            className="w-full border border-[#E8D5D0] py-2.5 text-xs text-[#5E5250] hover:text-[#171515] transition-colors"
+            className="w-full min-h-[44px] border border-[#E8D5D0] py-2.5 text-xs text-[#5E5250] hover:text-[#171515] transition-colors"
           >
             Entrar com conta Google
           </button>
@@ -558,7 +561,7 @@ export function AdminPage({
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Sidebar */}
-        <aside className="lg:col-span-3 flex lg:flex-col gap-1 overflow-x-auto pb-2">
+        <aside className="no-scrollbar lg:col-span-3 flex lg:flex-col gap-1 overflow-x-auto pb-2 lg:pb-0">
           {[
             { id: 'dashboard', label: 'Dashboard de Vendas', icon: BarChart3 },
             { id: 'produtos', label: `Produtos & Stock (${products.length})`, icon: ShoppingBag },
@@ -574,13 +577,13 @@ export function AdminPage({
                 key={nav.id}
                 type="button"
                 onClick={() => setSection(nav.id as AdminSection)}
-                className={`flex items-center gap-3 whitespace-nowrap px-4 py-3 text-left text-sm transition-colors border-b-2 lg:border-b-0 lg:border-l-2 ${
+                className={`flex min-h-[42px] shrink-0 items-center gap-2.5 whitespace-nowrap px-3.5 py-2.5 sm:px-4 text-left text-xs sm:text-sm transition-colors border-b-2 lg:border-b-0 lg:border-l-2 ${
                   section === nav.id
                     ? 'border-[#C5A46D] bg-[#FAF8F5] font-medium text-[#171515]'
                     : 'border-transparent text-[#5E5250] hover:text-[#171515]'
                 }`}
               >
-                <Icon className="h-4 w-4 text-[#987842]" />
+                <Icon className="h-4 w-4 shrink-0 text-[#987842]" />
                 <span>{nav.label}</span>
               </button>
             );
@@ -588,9 +591,9 @@ export function AdminPage({
         </aside>
 
         {/* Main Workspace */}
-        <section className="lg:col-span-9 space-y-8">
+        <section className="min-w-0 lg:col-span-9 space-y-6 sm:space-y-8">
           {dbAvailable === false && (
-            <div className="border border-[#C5A46D]/50 bg-[#FAF8F5] px-5 py-4 text-xs leading-relaxed text-[#5E5250]">
+            <div className="border border-[#C5A46D]/50 bg-[#FAF8F5] px-4 py-3.5 sm:px-5 sm:py-4 text-xs leading-relaxed text-[#5E5250]">
               <strong className="text-[#171515]">Sessão administrativa ativa em modo catálogo.</strong>{' '}
               Para guardar novos produtos, encomendas, campanhas e códigos de desconto na Vercel, adicione também as variáveis da base de dados PostgreSQL (<strong className="text-[#171515]">SQL_HOST</strong>, <strong className="text-[#171515]">SQL_USER</strong>, <strong className="text-[#171515]">SQL_PASSWORD</strong>, <strong className="text-[#171515]">SQL_DB_NAME</strong>) e faça Redeploy.
             </div>
@@ -598,8 +601,8 @@ export function AdminPage({
 
           {/* 1. DASHBOARD */}
           {section === 'dashboard' && dashboard && (
-            <div className="space-y-8">
-              <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+            <div className="space-y-6 sm:space-y-8">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                 {[
                   { label: 'Receita Total', value: formatPrice(dashboard.metrics.totalRevenueCents) },
                   { label: 'Encomendas', value: String(dashboard.metrics.ordersCount) },
@@ -610,9 +613,9 @@ export function AdminPage({
                   { label: 'Campanhas Ativas', value: String(dashboard.metrics.activeCampaignsCount) },
                   { label: 'Newsletter', value: String(dashboard.metrics.newsletterCount) },
                 ].map((kpi) => (
-                  <div key={kpi.label} className="border border-[#C5A46D]/30 bg-[#FAF8F5] p-5">
-                    <p className="text-xs text-[#5E5250]">{kpi.label}</p>
-                    <p className="mt-2 font-serif-display text-3xl text-[#171515] tabular-nums">
+                  <div key={kpi.label} className="min-w-0 border border-[#C5A46D]/30 bg-[#FAF8F5] p-3.5 sm:p-5">
+                    <p className="text-[11px] sm:text-xs text-[#5E5250] leading-snug">{kpi.label}</p>
+                    <p className="mt-1.5 sm:mt-2 break-words font-serif-display text-xl sm:text-3xl text-[#171515] tabular-nums leading-tight">
                       {kpi.value}
                     </p>
                   </div>
@@ -687,20 +690,20 @@ export function AdminPage({
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <input required value={pName} onChange={(e) => setPName(e.target.value)} placeholder="Nome da peça" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                  <select value={pCatId} onChange={(e) => setPCatId(e.target.value)} className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm">
+                <div className="grid grid-cols-1 gap-3.5 sm:gap-4 sm:grid-cols-2">
+                  <input required value={pName} onChange={(e) => setPName(e.target.value)} placeholder="Nome da peça" className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                  <select value={pCatId} onChange={(e) => setPCatId(e.target.value)} className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm">
                     <option value="">Selecionar categoria</option>
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>{c.name}</option>
                     ))}
                   </select>
-                  <input required value={pPrice} onChange={(e) => setPPrice(e.target.value)} placeholder="Preço Kz (ex: 65000)" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                  <input value={pPromo} onChange={(e) => setPPromo(e.target.value)} placeholder="Preço promocional Kz (opcional)" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                  <input required type="number" min={0} value={pStock} onChange={(e) => setPStock(e.target.value)} placeholder="Stock" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                  <input required value={pSizes} onChange={(e) => setPSizes(e.target.value)} placeholder="Tamanhos (XS, S, M, L)" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                  <input required value={pColors} onChange={(e) => setPColors(e.target.value)} placeholder="Cores (Nome:#HEX, Nome:#HEX)" className="sm:col-span-2 border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                  <textarea required rows={3} value={pDesc} onChange={(e) => setPDesc(e.target.value)} placeholder="Descrição editorial da peça" className="sm:col-span-2 border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
+                  <input required inputMode="numeric" value={pPrice} onChange={(e) => setPPrice(e.target.value)} placeholder="Preço Kz (ex: 65000)" className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                  <input inputMode="numeric" value={pPromo} onChange={(e) => setPPromo(e.target.value)} placeholder="Preço promocional Kz (opcional)" className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                  <input required type="number" inputMode="numeric" min={0} value={pStock} onChange={(e) => setPStock(e.target.value)} placeholder="Stock" className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                  <input required value={pSizes} onChange={(e) => setPSizes(e.target.value)} placeholder="Tamanhos (XS, S, M, L)" className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                  <input required value={pColors} onChange={(e) => setPColors(e.target.value)} placeholder="Cores (Nome:#HEX, Nome:#HEX)" className="min-h-[42px] sm:col-span-2 border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                  <textarea required rows={3} value={pDesc} onChange={(e) => setPDesc(e.target.value)} placeholder="Descrição editorial da peça" className="sm:col-span-2 border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
                 </div>
 
                 {/* Image upload */}
@@ -746,7 +749,43 @@ export function AdminPage({
                 </button>
               </form>
 
-              <div className="overflow-x-auto border border-[#C5A46D]/30 bg-[#FAF8F5]">
+              {/* Mobile card list */}
+              <div className="space-y-3 md:hidden">
+                {products.map((p) => (
+                  <article key={p.id} className="border border-[#C5A46D]/30 bg-[#FAF8F5] p-3.5 space-y-3">
+                    <div className="flex items-start gap-3">
+                      <SafeImage src={p.images[0]} alt={p.name} className="h-16 w-14 shrink-0 object-cover object-top" />
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <p className="font-medium text-sm text-[#171515] leading-snug line-clamp-2">{p.name}</p>
+                        <p className="text-xs text-[#5E5250]">{p.categoryName || '—'}</p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums">
+                          <span className="font-semibold text-[#171515]">{formatPrice(p.promoPriceCents ?? p.priceCents)}</span>
+                          <span className="text-[#5E5250]">Stock: {p.stock}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 border-t border-[#E8D5D0] pt-2.5">
+                      <button
+                        type="button"
+                        onClick={() => handleEditProduct(p)}
+                        className="min-h-[38px] border border-[#C5A46D]/60 bg-white text-xs font-medium text-[#987842]"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteProduct(p.id)}
+                        className="min-h-[38px] border border-red-200 bg-white text-xs font-medium text-red-700"
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden md:block overflow-x-auto border border-[#C5A46D]/30 bg-[#FAF8F5]">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-[#C5A46D]/30 bg-[#F6E6E2] text-[#171515]">
                     <tr>
@@ -784,12 +823,12 @@ export function AdminPage({
           {/* 3. CATEGORIAS */}
           {section === 'categorias' && (
             <div className="space-y-6">
-              <form onSubmit={handleAddCategory} className="border border-[#C5A46D]/35 bg-[#FAF8F5] p-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <input required value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="Nova categoria" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                <input value={catDesc} onChange={(e) => setCatDesc(e.target.value)} placeholder="Descrição breve" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
+              <form onSubmit={handleAddCategory} className="border border-[#C5A46D]/35 bg-[#FAF8F5] p-4 sm:p-6 grid grid-cols-1 gap-3.5 sm:gap-4 sm:grid-cols-3">
+                <input required value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="Nova categoria" className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                <input value={catDesc} onChange={(e) => setCatDesc(e.target.value)} placeholder="Descrição breve" className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
                 <div className="flex items-center justify-between gap-3">
-                  <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={catFeatured} onChange={(e) => setCatFeatured(e.target.checked)} className="accent-[#C5A46D]" /> Destaque</label>
-                  <button type="submit" className="bg-[#171515] px-5 py-2 text-xs font-medium text-[#FAF8F5]">Adicionar</button>
+                  <label className="flex min-h-[42px] items-center gap-2 text-xs"><input type="checkbox" checked={catFeatured} onChange={(e) => setCatFeatured(e.target.checked)} className="h-4 w-4 accent-[#C5A46D]" /> Destaque</label>
+                  <button type="submit" className="min-h-[42px] bg-[#171515] px-5 py-2 text-xs font-medium text-[#FAF8F5]">Adicionar</button>
                 </div>
               </form>
 
@@ -840,11 +879,11 @@ export function AdminPage({
                       </div>
                       <span className="font-semibold tabular-nums">{formatPrice(o.totalCents)}</span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#E8D5D0]">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-2 border-t border-[#E8D5D0]">
                       <select
                         value={o.status}
                         onChange={(e) => handleUpdateOrder(o.id, e.target.value, o.trackingCode || '')}
-                        className="border border-[#C5A46D]/45 bg-white px-3 py-1.5 text-xs"
+                        className="min-h-[42px] border border-[#C5A46D]/45 bg-white px-3 py-1.5 text-base sm:text-xs"
                       >
                         {Object.entries(ORDER_STATUS_LABELS).map(([k, lbl]) => (
                           <option key={k} value={k}>{lbl}</option>
@@ -858,7 +897,7 @@ export function AdminPage({
                             handleUpdateOrder(o.id, o.status, e.target.value);
                           }
                         }}
-                        className="border border-[#C5A46D]/45 bg-white px-3 py-1.5 text-xs"
+                        className="min-h-[42px] flex-1 border border-[#C5A46D]/45 bg-white px-3 py-1.5 text-base sm:text-xs"
                       />
                     </div>
                   </div>
@@ -869,61 +908,90 @@ export function AdminPage({
 
           {/* 5. CLIENTES */}
           {section === 'clientes' && (
-            <div className="overflow-x-auto border border-[#C5A46D]/30 bg-[#FAF8F5]">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#C5A46D]/30 bg-[#F6E6E2]">
-                  <tr>
-                    <th className="p-3">Cliente</th>
-                    <th className="p-3">Email</th>
-                    <th className="p-3">Encomendas</th>
-                    <th className="p-3">Total Gasto</th>
-                    <th className="p-3">Perfil</th>
-                    <th className="p-3 text-right">Ação</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E8D5D0]">
-                  {customers.map((c) => (
-                    <tr key={c.id}>
-                      <td className="p-3 font-medium">{c.fullName || '—'}</td>
-                      <td className="p-3 text-[#5E5250]">{c.email}</td>
-                      <td className="p-3 tabular-nums">{c.orderCount}</td>
-                      <td className="p-3 tabular-nums">{formatPrice(c.spentCents)}</td>
-                      <td className="p-3">{c.role === 'admin' ? 'Admin' : 'Cliente'}</td>
-                      <td className="p-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleRole(c.id, c.role)}
-                          className="text-[#987842] hover:underline"
-                        >
-                          {c.role === 'admin' ? 'Tornar cliente' : 'Promover admin'}
-                        </button>
-                      </td>
+            <>
+              <div className="space-y-3 md:hidden">
+                {customers.map((c) => (
+                  <article key={c.id} className="border border-[#C5A46D]/30 bg-[#FAF8F5] p-3.5 space-y-2.5 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm text-[#171515] truncate">{c.fullName || '—'}</p>
+                        <p className="text-[#5E5250] break-all">{c.email}</p>
+                      </div>
+                      <span className="shrink-0 border border-[#C5A46D]/40 bg-white px-2 py-0.5 text-[11px] text-[#987842]">
+                        {c.role === 'admin' ? 'Admin' : 'Cliente'}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E8D5D0] pt-2 tabular-nums">
+                      <span className="text-[#5E5250]">{c.orderCount} encomendas</span>
+                      <span className="font-semibold text-[#171515]">{formatPrice(c.spentCents)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleRole(c.id, c.role)}
+                      className="w-full min-h-[38px] border border-[#C5A46D]/60 bg-white font-medium text-[#987842]"
+                    >
+                      {c.role === 'admin' ? 'Tornar cliente' : 'Promover admin'}
+                    </button>
+                  </article>
+                ))}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto border border-[#C5A46D]/30 bg-[#FAF8F5]">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-[#C5A46D]/30 bg-[#F6E6E2]">
+                    <tr>
+                      <th className="p-3">Cliente</th>
+                      <th className="p-3">Email</th>
+                      <th className="p-3">Encomendas</th>
+                      <th className="p-3">Total Gasto</th>
+                      <th className="p-3">Perfil</th>
+                      <th className="p-3 text-right">Ação</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-[#E8D5D0]">
+                    {customers.map((c) => (
+                      <tr key={c.id}>
+                        <td className="p-3 font-medium">{c.fullName || '—'}</td>
+                        <td className="p-3 text-[#5E5250]">{c.email}</td>
+                        <td className="p-3 tabular-nums">{c.orderCount}</td>
+                        <td className="p-3 tabular-nums">{formatPrice(c.spentCents)}</td>
+                        <td className="p-3">{c.role === 'admin' ? 'Admin' : 'Cliente'}</td>
+                        <td className="p-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleRole(c.id, c.role)}
+                            className="text-[#987842] hover:underline"
+                          >
+                            {c.role === 'admin' ? 'Tornar cliente' : 'Promover admin'}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
 
           {/* 6. CAMPANHAS */}
           {section === 'campanhas' && (
             <div className="space-y-6">
-              <form onSubmit={handleAddCampaign} className="border border-[#C5A46D]/35 bg-[#FAF8F5] p-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <input required value={campTitle} onChange={(e) => setCampTitle(e.target.value)} placeholder="Título da campanha" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                <input value={campBadge} onChange={(e) => setCampBadge(e.target.value)} placeholder="Etiqueta (ex: Edição Especial)" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                <input value={campSubtitle} onChange={(e) => setCampSubtitle(e.target.value)} placeholder="Subtítulo editorial" className="sm:col-span-2 border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                <select value={campCtaSlug} onChange={(e) => setCampCtaSlug(e.target.value)} className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm">
+              <form onSubmit={handleAddCampaign} className="border border-[#C5A46D]/35 bg-[#FAF8F5] p-4 sm:p-6 grid grid-cols-1 gap-3.5 sm:gap-4 sm:grid-cols-2">
+                <input required value={campTitle} onChange={(e) => setCampTitle(e.target.value)} placeholder="Título da campanha" className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                <input value={campBadge} onChange={(e) => setCampBadge(e.target.value)} placeholder="Etiqueta (ex: Edição Especial)" className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                <input value={campSubtitle} onChange={(e) => setCampSubtitle(e.target.value)} placeholder="Subtítulo editorial" className="min-h-[42px] sm:col-span-2 border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                <select value={campCtaSlug} onChange={(e) => setCampCtaSlug(e.target.value)} className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm">
                   <option value="">Toda a coleção</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.slug}>{c.name}</option>
                   ))}
                 </select>
-                <label className="inline-flex cursor-pointer items-center gap-2 border border-[#C5A46D]/50 bg-white px-4 py-2 text-xs">
-                  <Upload className="h-3.5 w-3.5 text-[#987842]" />
+                <label className="inline-flex min-h-[42px] cursor-pointer items-center justify-center sm:justify-start gap-2 border border-[#C5A46D]/50 bg-white px-4 py-2 text-xs">
+                  <Upload className="h-3.5 w-3.5 shrink-0 text-[#987842]" />
                   <span>Carregar imagem da campanha</span>
                   <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => handleImageFileUpload(e, 'campaign')} />
                 </label>
-                <button type="submit" className="sm:col-span-2 bg-[#171515] py-2.5 text-xs font-medium text-[#FAF8F5]">
+                <button type="submit" className="sm:col-span-2 min-h-[44px] bg-[#171515] py-2.5 text-xs font-medium text-[#FAF8F5]">
                   Publicar campanha
                 </button>
               </form>
@@ -962,17 +1030,47 @@ export function AdminPage({
           {/* 7. DESCONTOS */}
           {section === 'descontos' && (
             <div className="space-y-6">
-              <form onSubmit={handleAddDiscount} className="border border-[#C5A46D]/35 bg-[#FAF8F5] p-6 grid grid-cols-1 gap-4 sm:grid-cols-4">
-                <input required value={discCode} onChange={(e) => setDiscCode(e.target.value)} placeholder="CÓDIGO (ex: ROSA15)" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm uppercase" />
-                <input required type="number" min={1} max={90} value={discPercent} onChange={(e) => setDiscPercent(e.target.value)} placeholder="Desconto (%)" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                <input type="number" min={0} value={discMinEuros} onChange={(e) => setDiscMinEuros(e.target.value)} placeholder="Mínimo Kz" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
+              <form onSubmit={handleAddDiscount} className="border border-[#C5A46D]/35 bg-[#FAF8F5] p-4 sm:p-6 grid grid-cols-1 gap-3.5 sm:gap-4 sm:grid-cols-4">
+                <input required value={discCode} onChange={(e) => setDiscCode(e.target.value)} placeholder="CÓDIGO (ex: ROSA15)" className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm uppercase" />
+                <input required type="number" inputMode="numeric" min={1} max={90} value={discPercent} onChange={(e) => setDiscPercent(e.target.value)} placeholder="Desconto (%)" className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                <input type="number" inputMode="numeric" min={0} value={discMinEuros} onChange={(e) => setDiscMinEuros(e.target.value)} placeholder="Mínimo Kz" className="min-h-[42px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
                 <div className="flex gap-2">
-                  <input type="number" min={1} value={discMaxUses} onChange={(e) => setDiscMaxUses(e.target.value)} placeholder="Limite" className="w-24 border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                  <button type="submit" className="flex-1 bg-[#171515] px-4 py-2 text-xs font-medium text-[#FAF8F5]">Criar</button>
+                  <input type="number" inputMode="numeric" min={1} value={discMaxUses} onChange={(e) => setDiscMaxUses(e.target.value)} placeholder="Limite" className="min-h-[42px] w-24 border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                  <button type="submit" className="min-h-[42px] flex-1 bg-[#171515] px-4 py-2 text-xs font-medium text-[#FAF8F5]">Criar</button>
                 </div>
               </form>
 
-              <div className="overflow-x-auto border border-[#C5A46D]/30 bg-[#FAF8F5]">
+              <div className="space-y-3 md:hidden">
+                {discounts.map((d) => (
+                  <article key={d.id} className="border border-[#C5A46D]/30 bg-[#FAF8F5] p-3.5 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold tracking-wider text-sm text-[#987842]">{d.code}</span>
+                      <span className="tabular-nums font-semibold text-[#171515]">−{d.discountPercent}%</span>
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-2 text-[#5E5250] tabular-nums">
+                      <span>Mínimo: {formatPrice(d.minOrderCents)}</span>
+                      <span>Uso: {d.usedCount} / {d.maxUses ?? '∞'}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const res = await adminFetch(`/api/admin/discounts/${d.id}`, { method: 'DELETE' });
+                        if (res.ok) {
+                          flash('Código removido.');
+                          await loadAll();
+                        } else {
+                          flash('Erro ao remover código.');
+                        }
+                      }}
+                      className="w-full min-h-[38px] border border-red-200 bg-white font-medium text-red-700"
+                    >
+                      Remover
+                    </button>
+                  </article>
+                ))}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto border border-[#C5A46D]/30 bg-[#FAF8F5]">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-[#C5A46D]/30 bg-[#F6E6E2]">
                     <tr>

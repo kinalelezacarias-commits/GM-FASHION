@@ -243,13 +243,13 @@ export function AccountPage({
     }
     const currentIdx = ORDER_STEPS.indexOf(status as (typeof ORDER_STEPS)[number]);
     return (
-      <div className="mt-4 grid grid-cols-4 gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-2">
         {ORDER_STEPS.map((st, idx) => {
           const done = idx <= currentIdx;
           return (
             <div key={st} className="space-y-1.5">
               <div className={`h-1 w-full ${done ? 'gold-metallic-bg' : 'bg-[#E8D5D0]'}`} />
-              <p className={`text-[11px] ${done ? 'font-medium text-[#171515]' : 'text-[#5E5250]/65'}`}>
+              <p className={`text-[11px] leading-tight ${done ? 'font-medium text-[#171515]' : 'text-[#5E5250]/65'}`}>
                 {ORDER_STATUS_LABELS[st]}
               </p>
             </div>
@@ -302,12 +302,12 @@ export function AccountPage({
 
       {!user ? (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
-          <section className="border border-[#C5A46D]/35 bg-[#FAF8F5] p-6 sm:p-10 space-y-5">
-            <div className="flex items-center justify-between gap-3 border-b border-[#E8D5D0] pb-4">
+          <section className="border border-[#C5A46D]/35 bg-[#FAF8F5] p-4 sm:p-10 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8D5D0] pb-4">
               <h2 className="font-serif-display text-2xl sm:text-3xl text-[#171515]">
                 {authMode === 'signup' ? 'Criar Conta' : 'Iniciar Sessão'}
               </h2>
-              <div className="flex border border-[#C5A46D]/40 bg-[#FBF2F0] p-0.5 text-[11px]">
+              <div className="flex shrink-0 border border-[#C5A46D]/40 bg-[#FBF2F0] p-0.5 text-[11px]">
                 <button
                   type="button"
                   onClick={() => {
@@ -352,10 +352,11 @@ export function AccountPage({
                   <input
                     required
                     type="text"
+                    autoComplete="name"
                     value={authName}
                     onChange={(e) => setAuthName(e.target.value)}
                     placeholder="Ex: Maria Silva"
-                    className="w-full border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-sm focus:border-[#C5A46D] focus:outline-none"
+                    className="w-full min-h-[44px] border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-base sm:text-sm focus:border-[#C5A46D] focus:outline-none"
                   />
                 </label>
               )}
@@ -365,11 +366,12 @@ export function AccountPage({
                 <input
                   required
                   type="email"
+                  inputMode="email"
                   autoComplete="email"
                   value={authEmail}
                   onChange={(e) => setAuthEmail(e.target.value)}
                   placeholder="exemplo@email.com"
-                  className="w-full border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-sm focus:border-[#C5A46D] focus:outline-none"
+                  className="w-full min-h-[44px] border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-base sm:text-sm focus:border-[#C5A46D] focus:outline-none"
                 />
               </label>
 
@@ -383,13 +385,13 @@ export function AccountPage({
                     value={authPassword}
                     onChange={(e) => setAuthPassword(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full border border-[#C5A46D]/45 bg-white px-4 py-2.5 pr-11 text-sm focus:border-[#C5A46D] focus:outline-none"
+                    className="w-full min-h-[44px] border border-[#C5A46D]/45 bg-white px-4 py-2.5 pr-11 text-base sm:text-sm focus:border-[#C5A46D] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowAuthPassword((v) => !v)}
                     aria-label={showAuthPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5E5250] hover:text-[#171515]"
+                    className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-[#5E5250] hover:text-[#171515]"
                   >
                     {showAuthPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -454,7 +456,7 @@ export function AccountPage({
             </button>
           </section>
 
-          <section className="border border-[#C5A46D]/35 bg-[#F6E6E2] p-6 sm:p-10 space-y-5">
+          <section className="border border-[#C5A46D]/35 bg-[#F6E6E2] p-4 sm:p-10 space-y-5">
             <h2 className="font-serif-display text-2xl sm:text-3xl text-[#171515]">Acompanhar Encomenda</h2>
             <p className="text-sm text-[#5E5250]">
               Mesmo sem iniciar sessão, podes consultar o estado da tua encomenda com o número e email utilizados.
@@ -465,19 +467,21 @@ export function AccountPage({
                 value={trackNum}
                 onChange={(e) => setTrackNum(e.target.value)}
                 placeholder="Número (ex: GM-2026-123456)"
-                className="w-full border border-[#C5A46D]/45 bg-[#FAF8F5] px-4 py-2.5 text-sm focus:border-[#C5A46D] focus:outline-none"
+                className="w-full min-h-[44px] border border-[#C5A46D]/45 bg-[#FAF8F5] px-4 py-2.5 text-base sm:text-sm focus:border-[#C5A46D] focus:outline-none"
               />
               <input
                 required
                 type="email"
+                inputMode="email"
+                autoComplete="email"
                 value={trackEmail}
                 onChange={(e) => setTrackEmail(e.target.value)}
                 placeholder="Email da encomenda"
-                className="w-full border border-[#C5A46D]/45 bg-[#FAF8F5] px-4 py-2.5 text-sm focus:border-[#C5A46D] focus:outline-none"
+                className="w-full min-h-[44px] border border-[#C5A46D]/45 bg-[#FAF8F5] px-4 py-2.5 text-base sm:text-sm focus:border-[#C5A46D] focus:outline-none"
               />
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 border border-[#171515] px-6 py-2.5 text-xs font-medium text-[#171515] hover:bg-[#171515] hover:text-[#FAF8F5] transition-colors"
+                className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 border border-[#171515] px-6 py-2.5 text-xs font-medium text-[#171515] hover:bg-[#171515] hover:text-[#FAF8F5] transition-colors"
               >
                 <Search className="h-3.5 w-3.5" />
                 <span>Consultar estado</span>
@@ -501,7 +505,7 @@ export function AccountPage({
       ) : (
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Account nav tabs */}
-          <nav className="lg:col-span-3 flex lg:flex-col gap-1 overflow-x-auto pb-2 lg:pb-0">
+          <nav className="no-scrollbar lg:col-span-3 flex lg:flex-col gap-1 overflow-x-auto pb-2 lg:pb-0">
             {[
               { id: 'perfil', label: 'Dados pessoais', icon: User },
               { id: 'encomendas', label: `Encomendas (${orders.length})`, icon: Package },
@@ -514,13 +518,13 @@ export function AccountPage({
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id as typeof tab)}
-                  className={`flex items-center gap-3 whitespace-nowrap px-4 py-3 text-left text-sm transition-colors border-b-2 lg:border-b-0 lg:border-l-2 ${
+                  className={`flex min-h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap px-4 py-2.5 text-left text-sm transition-colors border-b-2 lg:border-b-0 lg:border-l-2 ${
                     tab === item.id
                       ? 'border-[#C5A46D] bg-[#FAF8F5] font-medium text-[#171515]'
                       : 'border-transparent text-[#5E5250] hover:text-[#171515]'
                   }`}
                 >
-                  <Icon className="h-4 w-4 text-[#987842]" />
+                  <Icon className="h-4 w-4 shrink-0 text-[#987842]" />
                   <span>{item.label}</span>
                 </button>
               );
@@ -532,7 +536,7 @@ export function AccountPage({
             {tab === 'perfil' && (
               <form
                 onSubmit={handleSaveProfile}
-                className="max-w-xl border border-[#C5A46D]/35 bg-[#FAF8F5] p-6 sm:p-8 space-y-5"
+                className="max-w-xl border border-[#C5A46D]/35 bg-[#FAF8F5] p-4 sm:p-8 space-y-5"
               >
                 <h2 className="font-serif-display text-2xl text-[#171515]">Atualizar Dados Pessoais</h2>
                 <label className="block space-y-1.5">
@@ -540,30 +544,34 @@ export function AccountPage({
                   <input
                     disabled
                     value={user.email}
-                    className="w-full border border-[#E8D5D0] bg-[#FBF2F0] px-4 py-2.5 text-sm text-[#5E5250]"
+                    className="w-full min-h-[44px] border border-[#E8D5D0] bg-[#FBF2F0] px-4 py-2.5 text-base sm:text-sm text-[#5E5250]"
                   />
                 </label>
                 <label className="block space-y-1.5">
                   <span className="text-xs text-[#5E5250]">Nome completo</span>
                   <input
                     required
+                    autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-sm focus:border-[#C5A46D] focus:outline-none"
+                    className="w-full min-h-[44px] border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-base sm:text-sm focus:border-[#C5A46D] focus:outline-none"
                   />
                 </label>
                 <label className="block space-y-1.5">
                   <span className="text-xs text-[#5E5250]">Telemóvel</span>
                   <input
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-sm focus:border-[#C5A46D] focus:outline-none"
+                    className="w-full min-h-[44px] border border-[#C5A46D]/45 bg-white px-4 py-2.5 text-base sm:text-sm focus:border-[#C5A46D] focus:outline-none"
                   />
                 </label>
                 {profileMsg && <p className="text-xs text-[#987842]">{profileMsg}</p>}
                 <button
                   type="submit"
-                  className="bg-[#171515] px-7 py-3 text-xs font-medium tracking-[0.08em] text-[#FAF8F5] hover:bg-[#987842] transition-colors"
+                  className="w-full sm:w-auto min-h-[46px] bg-[#171515] px-7 py-3 text-xs font-medium tracking-[0.08em] text-[#FAF8F5] hover:bg-[#987842] transition-colors"
                 >
                   Guardar alterações
                 </button>
@@ -650,22 +658,22 @@ export function AccountPage({
                 {showAddressForm && (
                   <form
                     onSubmit={handleAddAddress}
-                    className="grid grid-cols-1 gap-4 border border-[#C5A46D]/40 bg-[#FAF8F5] p-6 sm:grid-cols-2"
+                    className="grid grid-cols-1 gap-3.5 sm:gap-4 border border-[#C5A46D]/40 bg-[#FAF8F5] p-4 sm:p-6 sm:grid-cols-2"
                   >
-                    <input required value={addrLabel} onChange={(e) => setAddrLabel(e.target.value)} placeholder="Etiqueta (ex: Casa)" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                    <input required value={addrName} onChange={(e) => setAddrName(e.target.value)} placeholder="Destinatária" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                    <input required value={addrStreet} onChange={(e) => setAddrStreet(e.target.value)} placeholder="Rua, número, andar" className="sm:col-span-2 border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                    <input required value={addrCity} onChange={(e) => setAddrCity(e.target.value)} placeholder="Província / Cidade (ex: Luanda)" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                    <input value={addrPostal} onChange={(e) => setAddrPostal(e.target.value)} placeholder="Bairro / Ponto de referência" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                    <input value={addrPhone} onChange={(e) => setAddrPhone(e.target.value)} placeholder="Telemóvel (+244)" className="border border-[#C5A46D]/40 bg-white px-3 py-2 text-sm" />
-                    <label className="flex items-center gap-2 text-xs text-[#171515]">
-                      <input type="checkbox" checked={addrDefault} onChange={(e) => setAddrDefault(e.target.checked)} className="accent-[#C5A46D]" />
+                    <input required value={addrLabel} onChange={(e) => setAddrLabel(e.target.value)} placeholder="Etiqueta (ex: Casa)" className="min-h-[44px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                    <input required autoComplete="name" value={addrName} onChange={(e) => setAddrName(e.target.value)} placeholder="Destinatária" className="min-h-[44px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                    <input required autoComplete="street-address" value={addrStreet} onChange={(e) => setAddrStreet(e.target.value)} placeholder="Rua, número, andar" className="min-h-[44px] sm:col-span-2 border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                    <input required autoComplete="address-level1" value={addrCity} onChange={(e) => setAddrCity(e.target.value)} placeholder="Província / Cidade (ex: Luanda)" className="min-h-[44px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                    <input value={addrPostal} onChange={(e) => setAddrPostal(e.target.value)} placeholder="Bairro / Ponto de referência" className="min-h-[44px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                    <input type="tel" inputMode="tel" autoComplete="tel" value={addrPhone} onChange={(e) => setAddrPhone(e.target.value)} placeholder="Telemóvel (+244)" className="min-h-[44px] border border-[#C5A46D]/40 bg-white px-3 py-2 text-base sm:text-sm" />
+                    <label className="flex min-h-[44px] items-center gap-2 text-xs text-[#171515]">
+                      <input type="checkbox" checked={addrDefault} onChange={(e) => setAddrDefault(e.target.checked)} className="h-4 w-4 accent-[#C5A46D]" />
                       <span>Definir como principal</span>
                     </label>
                     {addressMsg && (
                       <p className="sm:col-span-2 text-xs text-[#987842]">{addressMsg}</p>
                     )}
-                    <button type="submit" className="sm:col-span-2 bg-[#171515] py-2.5 text-xs font-medium text-[#FAF8F5]">
+                    <button type="submit" className="sm:col-span-2 min-h-[46px] bg-[#171515] py-2.5 text-xs font-medium text-[#FAF8F5]">
                       Guardar morada
                     </button>
                   </form>

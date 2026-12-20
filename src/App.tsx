@@ -7,6 +7,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { FallingFlowers } from './components/FallingFlowers';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { WelcomeSplash } from './components/WelcomeSplash';
 import { WhatsAppFloatingButton } from './components/WhatsAppButton';
 import {
@@ -399,7 +400,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="relative min-h-screen flex flex-col bg-[#FBF2F0] text-[#171515]">
+      <div className="relative min-h-screen flex flex-col bg-[#FBF2F0] text-[#171515] pb-[62px] lg:pb-0">
         {shouldRenderWelcome && <WelcomeSplash onEnter={handleEnterStore} />}
         <FallingFlowers enabled={flowersEnabled && !shouldRenderWelcome} />
 
@@ -522,7 +523,18 @@ export default function App() {
         onNavigate={navigate}
       />
 
-      <WhatsAppFloatingButton />
+      <WhatsAppFloatingButton elevated={route.view === 'product'} />
+
+      {!shouldRenderWelcome && (
+        <MobileBottomNav
+          activeView={route.view}
+          activeAccountTab={initialAccountTab}
+          cartCount={cartCount}
+          wishlistCount={wishlistSet.size}
+          onNavigate={navigate}
+          onOpenCart={() => setCartOpen(true)}
+        />
+      )}
 
       <CartDrawer
         open={cartOpen}
@@ -539,7 +551,9 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 border border-[#C5A46D]/60 bg-[#171515] px-6 py-3 text-xs tracking-[0.06em] text-[#FAF8F5] shadow-lg"
+          className={`fixed left-1/2 z-50 w-[90vw] max-w-sm -translate-x-1/2 text-center border border-[#C5A46D]/60 bg-[#171515] px-5 py-3 text-xs tracking-[0.04em] text-[#FAF8F5] shadow-lg lg:bottom-6 ${
+            route.view === 'product' ? 'bottom-[138px]' : 'bottom-20'
+          }`}
         >
           {toast}
         </div>

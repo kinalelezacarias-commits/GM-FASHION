@@ -39,7 +39,8 @@ export function FallingFlowers({ enabled = true }: { enabled?: boolean }) {
     let rafId = 0;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isMobile = window.innerWidth < 768;
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
     const resize = () => {
       width = window.innerWidth;
@@ -52,9 +53,9 @@ export function FallingFlowers({ enabled = true }: { enabled?: boolean }) {
     };
 
     resize();
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', resize, { passive: true });
 
-    const count = width < 768 ? 14 : 26;
+    const count = width < 768 ? 10 : 24;
     const createParticle = (initial = false): FlowerParticle => ({
       x: Math.random() * width,
       y: initial ? Math.random() * height : -20 - Math.random() * 60,

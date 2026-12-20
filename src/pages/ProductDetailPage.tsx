@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ArrowLeft, Heart, Ruler, ShieldCheck, Truck, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ChevronDown, Heart, Ruler, ShieldCheck, Truck, X } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
 import { SafeImage } from '../components/SafeImage';
 import { buildWhatsAppUrl, WhatsAppIcon } from '../components/WhatsAppButton';
@@ -31,6 +31,7 @@ export function ProductDetailPage({
   const [selectedColor, setSelectedColor] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -103,28 +104,45 @@ export function ProductDetailPage({
   const images = product.images.length > 0 ? product.images : [''];
   const wishlisted = wishlistIds.has(product.id);
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || images.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(delta) < 40) return;
+    if (delta < 0) {
+      setSelectedImageIdx((i) => (i + 1) % images.length);
+    } else {
+      setSelectedImageIdx((i) => (i - 1 + images.length) % images.length);
+    }
+  };
+
   return (
-    <main className="mx-auto max-w-[1440px] px-6 py-10 lg:px-12">
+    <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-10 lg:px-12 pb-24 lg:pb-12">
       <button
         type="button"
         onClick={() => onNavigate('/colecao')}
-        className="mb-8 inline-flex items-center gap-2 text-xs text-[#5E5250] hover:text-[#171515] transition-colors"
+        className="mb-5 sm:mb-8 inline-flex min-h-[40px] items-center gap-2 text-xs text-[#5E5250] hover:text-[#171515] transition-colors"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         <span>Voltar à coleção</span>
       </button>
 
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-        {/* Gallery */}
-        <div className="lg:col-span-7 flex flex-col-reverse gap-4 sm:flex-row">
+      <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Gallery with touch swipe */}
+        <div className="lg:col-span-7 flex flex-col-reverse gap-3 sm:flex-row sm:gap-4">
           {images.length > 1 && (
-            <div className="flex sm:flex-col gap-3 sm:w-20 shrink-0 overflow-x-auto">
+            <div className="flex sm:flex-col gap-2.5 sm:w-20 shrink-0 overflow-x-auto no-scrollbar">
               {images.map((img, idx) => (
                 <button
                   key={`${img}-${idx}`}
                   type="button"
                   onClick={() => setSelectedImageIdx(idx)}
-                  className={`aspect-[3/4] w-16 sm:w-full overflow-hidden border transition-colors ${
+                  aria-label={`Ver imagem ${idx + 1}`}
+                  className={`aspect-[3/4] w-16 shrink-0 sm:w-full overflow-hidden border transition-colors ${
                     selectedImageIdx === idx
                       ? 'border-[#C5A46D]'
                       : 'border-transparent opacity-70 hover:opacity-100'
@@ -140,13 +158,33 @@ export function ProductDetailPage({
             </div>
           )}
 
-          <div className="flex-1 aspect-[3/4] overflow-hidden bg-[#F6E6E2]">
+          <div
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="relative flex-1 aspect-[3/4] overflow-hidden bg-[#F6E6E2] touch-pan-y"
+          >
             <SafeImage
               src={images[selectedImageIdx] ?? images[0]}
               alt={product.name}
               loading="eager"
+              fetchPriority="high"
               className="h-full w-full object-cover object-top"
             />
+            {images.length > 1 && (
+              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 sm:hidden">
+                {images.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    aria-label={`Ir para foto ${idx + 1}`}
+                    onClick={() => setSelectedImageIdx(idx)}
+                    className={`h-1.5 rounded-full transition-all ${
+                      selectedImageIdx === idx ? 'w-5 bg-[#FAF8F5]' : 'w-1.5 bg-[#FAF8F5]/55'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -292,19 +330,41 @@ export function ProductDetailPage({
               <span>Encomendar ou tirar dúvidas no WhatsApp</span>
             </a>
 
-            <div className="space-y-3 border-t border-[#C5A46D]/30 pt-6 text-xs text-[#5E5250]">
-              <div className="flex items-center gap-3">
-                <Truck className="h-4 w-4 text-[#987842] shrink-0" />
-                <span>Entregas em Luanda e todo o país · Gratuito acima de 80 000 Kz.</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <ShieldCheck className="h-4 w-4 text-[#987842] shrink-0" />
-                <span>Trocas e devoluções facilitadas em 30 dias.</span>
-              </div>
+            {/* Expandable Product Information Sections */}
+            <div className="divide-y divide-[#C5A46D]/25 border-y border-[#C5A46D]/25">
+              <details open className="group py-3.5">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-medium uppercase tracking-[0.08em] text-[#171515]">
+                  <span>Descrição &amp; Detalhes</span>
+                  <ChevronDown className="h-4 w-4 text-[#987842] transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#5E5250]">{product.description}</p>
+              </details>
+
+              <details className="group py-3.5">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-medium uppercase tracking-[0.08em] text-[#171515]">
+                  <span>Entrega &amp; Trocas</span>
+                  <ChevronDown className="h-4 w-4 text-[#987842] transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="mt-2.5 space-y-2.5 text-xs text-[#5E5250]">
+                  <div className="flex items-center gap-2.5">
+                    <Truck className="h-4 w-4 text-[#987842] shrink-0" />
+                    <span>Entregas em Luanda e todo o país · Gratuito acima de 80 000 Kz.</span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <ShieldCheck className="h-4 w-4 text-[#987842] shrink-0" />
+                    <span>Trocas e devoluções facilitadas em 30 dias.</span>
+                  </div>
+                </div>
+              </details>
+
               {product.careNotes && (
-                <p className="pt-2 text-xs leading-relaxed">
-                  <strong className="text-[#171515]">Cuidados da peça:</strong> {product.careNotes}
-                </p>
+                <details className="group py-3.5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-medium uppercase tracking-[0.08em] text-[#171515]">
+                    <span>Cuidados da Peça</span>
+                    <ChevronDown className="h-4 w-4 text-[#987842] transition-transform group-open:rotate-180" />
+                  </summary>
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#5E5250]">{product.careNotes}</p>
+                </details>
               )}
             </div>
           </div>
@@ -313,11 +373,11 @@ export function ProductDetailPage({
 
       {/* Similar Products */}
       {similar.length > 0 && (
-        <section className="mt-24 border-t border-[#C5A46D]/30 pt-16">
-          <h2 className="mb-8 font-serif-display text-3xl text-[#171515]">
+        <section className="mt-16 sm:mt-24 border-t border-[#C5A46D]/30 pt-10 sm:pt-16">
+          <h2 className="mb-6 sm:mb-8 font-serif-display text-2xl sm:text-3xl text-[#171515]">
             Também vais adorar
           </h2>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 lg:gap-8">
             {similar.map((item) => (
               <ProductCard
                 key={item.id}
@@ -334,6 +394,22 @@ export function ProductDetailPage({
         </section>
       )}
 
+      {/* Sticky mobile Buy Bar (sits right above MobileBottomNav) */}
+      <div className="fixed inset-x-0 bottom-[62px] z-30 flex items-center justify-between gap-3 border-t border-[#C5A46D]/35 bg-[#FAF8F5]/96 px-4 py-2.5 backdrop-blur-md lg:hidden">
+        <div className="min-w-0">
+          <p className="truncate text-[11px] text-[#5E5250]">{product.name}</p>
+          <p className="text-sm font-semibold tabular-nums text-[#171515]">{formatPrice(activePrice)}</p>
+        </div>
+        <button
+          type="button"
+          disabled={product.stock <= 0}
+          onClick={() => onAddToCart(product, selectedSize, selectedColor, quantity)}
+          className="min-h-[44px] shrink-0 bg-[#171515] px-5 py-2.5 text-[11px] font-medium tracking-[0.08em] text-[#FAF8F5] disabled:opacity-45"
+        >
+          {product.stock > 0 ? 'Adicionar ao saco' : 'Esgotado'}
+        </button>
+      </div>
+
       {/* Size Guide Modal */}
       {sizeGuideOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -341,7 +417,7 @@ export function ProductDetailPage({
             className="absolute inset-0 bg-[#171515]/50"
             onClick={() => setSizeGuideOpen(false)}
           />
-          <div className="relative w-full max-w-lg border border-[#C5A46D]/45 bg-[#FAF8F5] p-6 sm:p-8 shadow-2xl">
+          <div className="relative max-h-[85vh] w-full max-w-lg overflow-y-auto border border-[#C5A46D]/45 bg-[#FAF8F5] p-5 sm:p-8 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#E8D5D0] pb-4">
               <h2 className="font-serif-display text-2xl text-[#171515]">Guia de Tamanhos</h2>
               <button

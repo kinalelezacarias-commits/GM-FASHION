@@ -21,7 +21,7 @@ export function WhatsAppIcon({ className = 'h-6 w-6' }: { className?: string }) 
   );
 }
 
-export function WhatsAppFloatingButton() {
+export function WhatsAppFloatingButton({ elevated = false }: { elevated?: boolean }) {
   return (
     <a
       href={buildWhatsAppUrl()}
@@ -29,9 +29,11 @@ export function WhatsAppFloatingButton() {
       rel="noopener noreferrer"
       aria-label={`Falar no WhatsApp ${WHATSAPP_NUMBER_DISPLAY}`}
       title={`WhatsApp GM FASHION: ${WHATSAPP_NUMBER_DISPLAY}`}
-      className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg ring-2 ring-[#C5A46D] transition-transform duration-200 hover:scale-105 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-[#C5A46D] focus-visible:outline-offset-2"
+      className={`fixed right-3.5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg ring-2 ring-[#C5A46D] transition-all duration-200 hover:scale-105 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-[#C5A46D] focus-visible:outline-offset-2 lg:bottom-5 lg:right-5 lg:h-14 lg:w-14 ${
+        elevated ? 'bottom-[142px]' : 'bottom-[76px]'
+      }`}
     >
-      <WhatsAppIcon className="h-7 w-7" />
+      <WhatsAppIcon className="h-6 w-6 lg:h-7 lg:w-7" />
     </a>
   );
 }
