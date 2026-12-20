@@ -70,6 +70,7 @@ export function AdminPage({
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [authConfigured, setAuthConfigured] = useState<boolean | null>(null);
   const [authSource, setAuthSource] = useState<'env' | 'db' | 'unset' | 'unconfigured' | null>(null);
+  const [dbAvailable, setDbAvailable] = useState<boolean | null>(null);
   const [loginPhone, setLoginPhone] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -140,10 +141,12 @@ export function AdminPage({
         const data = await res.json();
         setAuthConfigured(Boolean(data.configured));
         setAuthSource(data.source ?? null);
+        setDbAvailable(typeof data.dbAvailable === 'boolean' ? data.dbAvailable : null);
       })
       .catch(() => {
         setAuthConfigured(true);
         setAuthSource('unconfigured');
+        setDbAvailable(false);
       });
   }, []);
 
@@ -207,7 +210,7 @@ export function AdminPage({
       if (!res.ok) {
         setLoginError(
           data?.error ||
-            'Não foi possível validar o acesso. Verifique se ADMIN_PHONE e ADMIN_PASSWORD estão configurados na Vercel.',
+            `A API de autenticação respondeu com erro HTTP ${res.status} sem JSON. Confirme que fez o último deploy na Vercel e que ADMIN_PHONE e ADMIN_PASSWORD estão definidos.`,
         );
         return;
       }
@@ -586,6 +589,13 @@ export function AdminPage({
 
         {/* Main Workspace */}
         <section className="lg:col-span-9 space-y-8">
+          {dbAvailable === false && (
+            <div className="border border-[#C5A46D]/50 bg-[#FAF8F5] px-5 py-4 text-xs leading-relaxed text-[#5E5250]">
+              <strong className="text-[#171515]">Sessão administrativa ativa em modo catálogo.</strong>{' '}
+              Para guardar novos produtos, encomendas, campanhas e códigos de desconto na Vercel, adicione também as variáveis da base de dados PostgreSQL (<strong className="text-[#171515]">SQL_HOST</strong>, <strong className="text-[#171515]">SQL_USER</strong>, <strong className="text-[#171515]">SQL_PASSWORD</strong>, <strong className="text-[#171515]">SQL_DB_NAME</strong>) e faça Redeploy.
+            </div>
+          )}
+
           {/* 1. DASHBOARD */}
           {section === 'dashboard' && dashboard && (
             <div className="space-y-8">

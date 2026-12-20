@@ -41,7 +41,7 @@ export function mapFirebaseAuthError(error: unknown): string {
 
   switch (code) {
     case 'auth/unauthorized-domain':
-      return 'Este domínio ainda não está autorizado para iniciar sessão com Google. Utilize email e senha ou autorize o domínio no painel Firebase.';
+      return `O domínio "${typeof window !== 'undefined' ? window.location.hostname : 'atual'}" precisa de ser autorizado no Firebase (projeto modern-nucleus-nskhn → Authentication → Settings → Authorized domains).`;
     case 'auth/popup-blocked':
       return 'A janela de login foi bloqueada pelo navegador. Permita pop-ups ou entre com email e senha.';
     case 'auth/popup-closed-by-user':
@@ -60,7 +60,7 @@ export function mapFirebaseAuthError(error: unknown): string {
     case 'auth/too-many-requests':
       return 'Demasiadas tentativas seguidas. Aguarde alguns minutos e tente novamente.';
     case 'auth/operation-not-allowed':
-      return 'Este método de autenticação ainda não está ativado no Firebase Console.';
+      return 'Ative o provedor "Email/Password" no Firebase (projeto modern-nucleus-nskhn → Authentication → Sign-in method) para permitir registo e login por email.';
     case 'auth/network-request-failed':
       return 'Sem ligação à internet. Verifique a rede e tente novamente.';
     default:

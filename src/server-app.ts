@@ -1115,6 +1115,34 @@ app.post('/api/admin/auth/login', async (req: Request, res: Response) => {
 // ========================
 
 app.get('/api/admin/dashboard', requireAuth, requireAdmin, async (_req: AuthRequest, res: Response) => {
+  if (!hasDatabaseConfig()) {
+    const fallback = buildFallbackStorefront();
+    const catCountMap = new Map<string, number>();
+    for (const p of fallback.products) {
+      const cName = p.categoryName || 'Sem categoria';
+      catCountMap.set(cName, (catCountMap.get(cName) ?? 0) + 1);
+    }
+    res.json({
+      metrics: {
+        totalRevenueCents: 0,
+        ordersCount: 0,
+        customersCount: 0,
+        productsCount: fallback.products.length,
+        lowStockCount: fallback.products.filter((p) => p.stock <= 6).length,
+        activeCampaignsCount: fallback.campaigns.length,
+        newsletterCount: 0,
+        averageOrderCents: 0,
+      },
+      revenueByStatus: [],
+      topCategories: Array.from(catCountMap.entries())
+        .map(([categoryName, count]) => ({ categoryName, count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 6),
+      lowStockProducts: fallback.products.filter((p) => p.stock <= 6).slice(0, 8),
+      recentOrders: [],
+    });
+    return;
+  }
   try {
     await ensureSeededOnce();
     const [
